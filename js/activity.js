@@ -45,7 +45,7 @@ const monthStart = (d) => new Date(d.getFullYear(), d.getMonth(), 1);
 export const STEP_GOAL = 8000;
 const fmtSteps = (n) => n.toLocaleString('en-US');
 
-function monthGrid(days, y, m, steps = {}) {
+function monthGrid(days, y, m, steps = {}, start = null) {
   const today = new Date();
   const todayKey = dateKey(today);
   const count = new Date(y, m + 1, 0).getDate();
@@ -58,7 +58,8 @@ function monthGrid(days, y, m, steps = {}) {
     const future = date > today && k !== todayKey;
     const lvl = levelOf(days[k] ?? 0);
     const st = steps[k] >= STEP_GOAL ? ' st' : '';
-    html += `<button class="c l${lvl}${st}${future ? ' future' : ''}${k === todayKey ? ' today' : ''}" data-date="${k}" data-l="${lvl}"
+    const sd = k === start ? ' start' : '';
+    html += `<button class="c l${lvl}${st}${sd}${future ? ' future' : ''}${k === todayKey ? ' today' : ''}" data-date="${k}" data-l="${lvl}"
       style="--d:${lead + d}" ${future ? 'disabled' : ''} aria-label="${k}"><span>${d}</span></button>`;
   }
   return html;
@@ -82,7 +83,7 @@ export function activityHtml() {
     </div>`;
 }
 
-export function bindActivity(root, days, steps = {}) {
+export function bindActivity(root, days, steps = {}, start = null) {
   const cal = root.querySelector('.cal');
   const label = root.querySelector('.mn-label');
   const info = root.querySelector('.heat-info');
@@ -99,7 +100,7 @@ export function bindActivity(root, days, steps = {}) {
     const y = cur.getFullYear(), m = cur.getMonth();
     const opts = { month: 'long', ...(y !== now.getFullYear() ? { year: 'numeric' } : {}) };
     label.textContent = cur.toLocaleDateString('en-US', opts);
-    cal.innerHTML = monthGrid(days, y, m, steps);
+    cal.innerHTML = monthGrid(days, y, m, steps, start);
     cal.classList.remove('from-l', 'from-r');
     if (dir) { void cal.offsetWidth; cal.classList.add(dir > 0 ? 'from-r' : 'from-l'); }
     const prefix = `${y}-${String(m + 1).padStart(2, '0')}-`;
@@ -136,7 +137,7 @@ export function bindActivity(root, days, steps = {}) {
     c.classList.add('picked');
     const d = new Date(c.dataset.date + 'T12:00');
     const n = steps[c.dataset.date];
-    info.textContent = `${d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} · ${LEVEL_TEXT[c.dataset.l]}${n != null ? ` · ${fmtSteps(n)} steps` : ''}`;
+    info.textContent = `${d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} · ${c.classList.contains('start') ? 'program started · ' : ''}${LEVEL_TEXT[c.dataset.l]}${n != null ? ` · ${fmtSteps(n)} steps` : ''}`;
   });
   render();
 }

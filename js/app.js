@@ -2,7 +2,7 @@
 // Тексты интерфейса — на английском, комментарии — на русском.
 import { db, askPersistentStorage, today } from './db.js';
 import { nutritionScreen } from './nutrition.js';
-import { byDay, streaks, activityHtml, bindActivity, demoWorkouts } from './activity.js';
+import { byDay, streaks, activityHtml, bindActivity, demoWorkouts, dateKey } from './activity.js';
 import { view, tabbar, esc, plural, toast, countUp, stagger, fullscreen, icon, mascot } from './ui.js';
 import { workoutHome, testScreen, exerciseScreen, addExerciseScreen, stopTimers } from './workout.js';
 import { getProgress, getTests, allExercises, buildPlan } from './program.js';
@@ -298,7 +298,7 @@ const screens = {
       ${DEMO ? '<p class="hint" style="text-align:center">Showing sample data (address with ?demo)</p>' : ''}`;
 
     stagger();
-    bindActivity(view.querySelector('.activity'), days, steps);
+    bindActivity(view.querySelector('.activity'), days, steps, p.createdAt ? dateKey(new Date(p.createdAt)) : null);
     // Свежие шаги с сервера: если изменились — обновляем цифру
     if (!DEMO) rem.pullSteps().then((fresh) => {
       const n = fresh?.[today()];
@@ -387,7 +387,7 @@ const screens = {
       ${await settingsHtml()}
       <div>
         <button class="btn danger" id="reset">Delete all data</button>
-        <p class="hint" style="text-align:center">Version 0.8</p>
+        <p class="hint" style="text-align:center">Version 0.9</p>
       </div>`;
     stagger();
     view.querySelector('#edit').onclick = () => renderEditProfile(p);
@@ -456,13 +456,13 @@ async function settingsHtml() {
     ${link ? `
     <h2 id="health">Steps from Health</h2>
     <section class="card glass set-card">
-      <div class="set-row"><span>${icon('steps')} Today</span><b class="num">${steps[today()] != null ? fmtSteps(steps[today()]) : '—'}</b></div>
+      <div class="set-row"><span>Steps today</span><b class="num">${steps[today()] != null ? fmtSteps(steps[today()]) : '—'}</b></div>
       <div class="copy-box"><code id="st-link">${esc(link)}</code><button class="btn secondary" id="st-copy">Copy link for Shortcuts</button></div>
     </section>` : ''}
 
     <h2 id="backup">Backup</h2>
     <section class="card glass set-card">
-      <div class="set-row"><span>${icon('save')} Last backup</span><b>${lastText}</b></div>
+      <div class="set-row"><span>Last backup</span><b>${lastText}</b></div>
       <button class="btn" id="bk-save">Save backup</button>
       <label class="btn secondary">Restore from file<input type="file" accept=".json,application/json" id="bk-file" hidden></label>
     </section>`;
