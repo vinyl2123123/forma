@@ -231,6 +231,4 @@ export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(tick(env));
   },
-  // Для проверки на компьютере (Cloudflare это поле не использует)
-  _test: { encryptPayload, vapidHeader, getVapid, shouldSend, localNow, tick, handle, b64u },
 };
