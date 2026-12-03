@@ -1,0 +1,236 @@
+// Сервер напоминаний для Forma (Cloudflare Worker, бесплатный тариф).
+//
+// Что делает:
+//  • раз в 15 минут проверяет, пора ли напомнить о тренировке, и присылает уведомление (Web Push);
+//  • помнит «напомнить через час», «сегодня не получится» и «сегодня уже тренировался»;
+//  • принимает шаги из «Команд» iPhone и отдаёт их приложению.
+//
+// Хранит только: адрес для уведомлений телефона, часы напоминаний, часовой пояс и шаги.
+// Нужна привязка KV с именем REMIND и расписание (Cron) «*/15 * * * *». Подробно — в SETUP_REMINDERS.md.
+
+const enc = new TextEncoder();
+const subtle = crypto.subtle;
+
+// ---------- мелкие помощники ----------
+const b64u = {
+  enc(buf) {
+    let s = '';
+    for (const b of new Uint8Array(buf)) s += String.fromCharCode(b);
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  },
+  dec(str) {
+    const s = atob(str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4));
+    return Uint8Array.from(s, (c) => c.charCodeAt(0));
+  },
+};
+const concat = (...parts) => {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let i = 0;
+  for (const p of parts) { out.set(p, i); i += p.length; }
+  return out;
+};
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+};
+const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+const text = (t, status = 200) => new Response(t, { status, headers: { ...CORS, 'Content-Type': 'text/plain; charset=utf-8' } });
+
+// Местная дата и минуты от полуночи в часовом поясе пользователя
+function localNow(tz, t) {
+  let parts;
+  try {
+    parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: tz || 'UTC', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    }).formatToParts(new Date(t));
+  } catch {
+    return localNow('UTC', t);
+  }
+  const p = Object.fromEntries(parts.map((x) => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, minutes: Number(p.hour) * 60 + Number(p.minute) };
+}
+
+// ---------- ключи VAPID (создаются сами при первом запуске и хранятся в KV) ----------
+async function getVapid(env) {
+  const saved = await env.REMIND.get('vapid', 'json');
+  if (saved) return saved;
+  const pair = await subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const vapid = {
+    jwk: await subtle.exportKey('jwk', pair.privateKey),
+    pub: b64u.enc(await subtle.exportKey('raw', pair.publicKey)),
+  };
+  await env.REMIND.put('vapid', JSON.stringify(vapid));
+  return vapid;
+}
+
+async function vapidHeader(vapid, endpoint, subject) {
+  const key = await subtle.importKey('jwk', vapid.jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const head = b64u.enc(enc.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
+  const claims = b64u.enc(enc.encode(JSON.stringify({
+    aud: new URL(endpoint).origin,
+    exp: Math.floor(Date.now() / 1000) + 12 * 3600,
+    sub: subject,
+  })));
+  const sig = await subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc.encode(`${head}.${claims}`));
+  return `vapid t=${head}.${claims}.${b64u.enc(sig)}, k=${vapid.pub}`;
+}
+
+// ---------- шифрование уведомления (стандарт RFC 8291, «aes128gcm») ----------
+async function hkdf(salt, ikm, info, length) {
+  const key = await subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']);
+  return new Uint8Array(await subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, key, length * 8));
+}
+
+async function encryptPayload(sub, payload) {
+  const uaPublic = b64u.dec(sub.keys.p256dh);
+  const auth = b64u.dec(sub.keys.auth);
+  const local = await subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const asPublic = new Uint8Array(await subtle.exportKey('raw', local.publicKey));
+  const uaKey = await subtle.importKey('raw', uaPublic, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const shared = new Uint8Array(await subtle.deriveBits({ name: 'ECDH', public: uaKey }, local.privateKey, 256));
+
+  const ikm = await hkdf(auth, shared, concat(enc.encode('WebPush: info\0'), uaPublic, asPublic), 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, enc.encode('Content-Encoding: aes128gcm\0'), 16);
+  const nonce = await hkdf(salt, ikm, enc.encode('Content-Encoding: nonce\0'), 12);
+  const aes = await subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']);
+  const cipher = new Uint8Array(await subtle.encrypt({ name: 'AES-GCM', iv: nonce }, aes, concat(enc.encode(payload), new Uint8Array([2]))));
+
+  const header = new Uint8Array(16 + 4 + 1 + asPublic.length);
+  header.set(salt, 0);
+  new DataView(header.buffer).setUint32(16, 4096);
+  header[20] = asPublic.length;
+  header.set(asPublic, 21);
+  return concat(header, cipher);
+}
+
+async function sendPush(env, rec, message) {
+  const vapid = await getVapid(env);
+  const subject = /^https:\/\//.test(rec.origin || '') ? new URL(rec.origin).origin : 'mailto:forma@example.com';
+  const body = await encryptPayload(rec.sub, JSON.stringify(message));
+  const res = await fetch(rec.sub.endpoint, {
+    method: 'POST',
+    headers: {
+      TTL: '3600',
+      Urgency: 'high',
+      'Content-Type': 'application/octet-stream',
+      'Content-Encoding': 'aes128gcm',
+      Authorization: await vapidHeader(vapid, rec.sub.endpoint, subject),
+    },
+    body,
+  });
+  return res.status;
+}
+
+// ---------- когда напоминать ----------
+// Окно — с from до to часов (местное время). Первое напоминание — в начале окна,
+// дальше — каждые `every` часов, пока не будет тренировки, «сегодня не получится» или конца окна.
+function shouldSend(rec, now) {
+  if (!rec?.on || !rec.sub) return false;
+  const { date, minutes } = localNow(rec.tz, now);
+  if (rec.doneDate === date || rec.skipDate === date) return false;
+  if (minutes < rec.from * 60 || minutes >= rec.to * 60) return false;
+  if (rec.snoozeUntil && now < rec.snoozeUntil) return false;
+  if (rec.snoozeUntil && (rec.lastSent ?? 0) < rec.snoozeUntil) return true;  // «напомнить позже» — время пришло
+  if (!rec.lastSent || localNow(rec.tz, rec.lastSent).date !== date) return true; // первое за день
+  return now - rec.lastSent >= rec.every * 3600e3 - 60e3;
+}
+
+const MESSAGES = [
+  { title: 'Train now? 💪', body: 'Your dragon is ready when you are.' },
+  { title: 'Quick workout?', body: '15 minutes at home is enough.' },
+  { title: 'Time to move 🐉', body: 'Tap to start — or snooze it.' },
+];
+function messageFor(rec) {
+  if (rec.streak > 0) return { title: `Keep your ${rec.streak}-day streak 🔥`, body: 'A short workout today keeps it alive.' };
+  return MESSAGES[Math.floor(Math.random() * MESSAGES.length)];
+}
+
+async function tick(env, now = Date.now()) {
+  const list = await env.REMIND.list({ prefix: 'u:' });
+  let sent = 0;
+  for (const { name } of list.keys) {
+    const rec = await env.REMIND.get(name, 'json');
+    if (!shouldSend(rec, now)) continue;
+    const status = await sendPush(env, rec, { ...messageFor(rec), url: './#remind' });
+    rec.lastSent = now;
+    if (status === 404 || status === 410) rec.sub = null; // телефон отписался
+    await env.REMIND.put(name, JSON.stringify(rec));
+    sent++;
+  }
+  return sent;
+}
+
+// ---------- запросы от приложения и «Команд» ----------
+const okId = (id) => typeof id === 'string' && /^[a-f0-9]{16,64}$/.test(id);
+
+async function handle(request, env) {
+  if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/\/+$/, '') || '/';
+
+  if (path === '/') return text('Forma reminders server is running ✓');
+  if (path === '/vapid') return json({ key: (await getVapid(env)).pub });
+
+  // Шаги из «Команд»: …/steps?id=…&n=8400  (GET, чтобы в «Командах» было проще)
+  if (path === '/steps') {
+    const id = url.searchParams.get('id');
+    if (!okId(id)) return text('Wrong id', 400);
+    const key = `u:${id}`;
+    const rec = (await env.REMIND.get(key, 'json')) ?? { id, steps: {} };
+    const n = Math.round(Number(url.searchParams.get('n')));
+    if (!(n >= 0 && n < 200000)) return text('Steps must be a number', 400);
+    const date = url.searchParams.get('date') || localNow(rec.tz, Date.now()).date;
+    rec.steps = { ...(rec.steps ?? {}), [date]: n };
+    const keep = Object.keys(rec.steps).sort().slice(-120);   // храним последние 120 дней
+    rec.steps = Object.fromEntries(keep.map((d) => [d, rec.steps[d]]));
+    await env.REMIND.put(key, JSON.stringify(rec));
+    return text(`Saved ${n} steps for ${date} ✓`);
+  }
+
+  if (request.method !== 'POST') return text('Not found', 404);
+  let body;
+  try { body = await request.json(); } catch { return json({ error: 'bad json' }, 400); }
+  if (!okId(body.id)) return json({ error: 'bad id' }, 400);
+  const key = `u:${body.id}`;
+  const rec = (await env.REMIND.get(key, 'json')) ?? { id: body.id, steps: {} };
+
+  switch (path) {
+    case '/sync': {      // настройки из приложения
+      for (const f of ['on', 'from', 'to', 'every', 'tz', 'origin', 'streak', 'doneDate']) if (body[f] !== undefined) rec[f] = body[f];
+      if (body.sub !== undefined) rec.sub = body.sub;
+      rec.from = Math.min(23, Math.max(0, Number(rec.from ?? 17)));
+      rec.to = Math.min(24, Math.max(rec.from + 1, Number(rec.to ?? 21)));
+      rec.every = [1, 2, 3, 4].includes(Number(rec.every)) ? Number(rec.every) : 2;
+      break;
+    }
+    case '/done': rec.doneDate = body.date; if (body.streak !== undefined) rec.streak = body.streak; break;
+    case '/skip': rec.skipDate = body.date; break;
+    case '/snooze': rec.snoozeUntil = Date.now() + Math.min(6, Math.max(0.25, Number(body.hours) || 1)) * 3600e3; break;
+    case '/test': {
+      if (!rec.sub) return json({ error: 'no subscription' }, 400);
+      const status = await sendPush(env, rec, { title: 'Forma 🐉', body: 'Reminders work! See you at your next workout.', url: './#remind' });
+      return json({ ok: status < 300, status });
+    }
+    case '/state': break; // просто вернуть шаги
+    default: return json({ error: 'not found' }, 404);
+  }
+  await env.REMIND.put(key, JSON.stringify(rec));
+  return json({ ok: true, steps: rec.steps ?? {}, on: !!rec.on, hasSub: !!rec.sub });
+}
+
+export default {
+  async fetch(request, env) {
+    try {
+      return await handle(request, env);
+    } catch (e) {
+      return json({ error: String(e?.message || e) }, 500);
+    }
+  },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(tick(env));
+  },
+  // Для проверки на компьютере (Cloudflare это поле не использует)
+  _test: { encryptPayload, vapidHeader, getVapid, shouldSend, localNow, tick, handle, b64u },
+};
