@@ -217,7 +217,14 @@ export async function compressImage(file, maxSide = 1080, square = false) {
   return { blob, w: canvas.width, h: canvas.height };
 }
 
-const sortedPhotos = async () => (await db.all('photos')).sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+// Имена фото храним отдельно (kv «photoNames»): если пересохранить запись с картинкой,
+// iPhone «ломает» картинку до перезапуска приложения
+const sortedPhotos = async () => {
+  const names = (await db.get('photoNames')) ?? {};
+  return (await db.all('photos'))
+    .map((p) => (p.id in names ? { ...p, name: names[p.id] || undefined } : p))
+    .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+};
 
 // Название фото: своё, или дата + номер за день — «Dec 6, 2026 (2)»
 function photoLabel(p, photos, opts = { month: 'short', day: 'numeric', year: 'numeric' }) {
@@ -290,7 +297,9 @@ function openPhoto(profile, p, photos) {
     if (v === (p.name || undefined)) return;
     p.name = v;
     renamed = true;
-    await db.put('photos', { ...p });
+    const names = (await db.get('photoNames')) ?? {};
+    names[p.id] = v ?? '';
+    await db.set('photoNames', names);
     toast(v ? 'Name saved' : 'Name removed');
   };
   const close = async () => {
