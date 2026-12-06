@@ -58,14 +58,15 @@ function bindHowto(root = view) {
   howtoTimer = setInterval(() => {
     if (!fig.isConnected) return clearInterval(howtoTimer);
     show((i + 1) % imgs.length);
-  }, 1400);
+  }, 1800);
 }
 
-const techHtml = (ex) => howtoHtml(ex) + (ex?.tech?.length ? `
+const detailsHtml = (ex) => (ex?.tech?.length ? `
   <details class="tech glass">
     <summary>How to do it right</summary>
     <ol>${ex.tech.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
   </details>` : '');
+const techHtml = (ex) => howtoHtml(ex) + detailsHtml(ex);
 
 const findEx = async (id) => (await allExercises()).find((e) => e.id === id);
 
@@ -322,7 +323,7 @@ async function setStep(s) {
 
   view.innerHTML = `
     ${topbar(s, `Exercise ${s.ex + 1} of ${s.items.length}`)}
-    <div class="wbody">
+    <div class="wbody${howtoCount(ex?.id) ? ' compact' : ''}">
       <div class="w-head">
         <span class="w-ic glass">${icon(icOf(it))}</span>
         <div><h1 class="w-title">${esc(it.name)}</h1>
@@ -334,8 +335,7 @@ async function setStep(s) {
       ${ringHtml(isTime
         ? `<b class="num ring-big" id="sec">${total}</b><small id="side">${it.perSide ? 'side 1' : 'seconds'}</small>`
         : `<b class="num ring-big">${it.target}</b><small>${plural(it.target, 'rep')}${it.perSide ? '<br>per leg' : ''}</small>`)}
-      ${techHtml(ex)}
-      ${ex?.variants && it.variant !== 'hard' ? `<p class="hint center">Too easy? Try “${esc(ex.variants[it.variant === 'easy' ? 'normal' : 'hard'])}”</p>` : ''}
+      ${howtoHtml(ex)}
       <div class="less" id="less" hidden>
         <p class="label center">How many did you do?</p>
         ${stepperHtml(Math.max(0, it.target - 1))}
@@ -347,6 +347,10 @@ async function setStep(s) {
         ? `<button class="btn big" id="start">▶ Start</button>`
         : `<button class="btn big" id="ok">Done ✓</button>
            <button class="btn secondary" id="fewer">I did fewer</button>`}
+    </div>
+    <div class="w-more">
+      ${detailsHtml(ex)}
+      ${ex?.variants && it.variant !== 'hard' ? `<p class="hint center">Too easy? Try “${esc(ex.variants[it.variant === 'easy' ? 'normal' : 'hard'])}”</p>` : ''}
     </div>`;
   bindTop(s);
   bindHowto();

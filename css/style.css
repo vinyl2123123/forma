@@ -836,8 +836,22 @@ a.plan-row:active, .lib-row:active { background: rgba(255, 255, 255, .06); }
 /* «Как делать»: кадры упражнения */
 .howto { margin: 6px 0 10px; padding: 8px 8px 4px; border-radius: 20px; }
 .ht-stage { position: relative; z-index: 1; aspect-ratio: 16 / 9; border-radius: 14px; background: radial-gradient(ellipse 60% 55% at 50% 55%, rgba(196, 181, 253, .22), transparent 75%); }
-.ht-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .35s ease; }
+.ht-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .7s cubic-bezier(.45, 0, .55, 1); }
 .ht-stage img.on { opacity: 1; }
 .ht-steps { position: relative; z-index: 1; display: flex; justify-content: center; gap: 6px; padding: 6px 0 4px; }
 .ht-steps button { border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 99px; cursor: pointer; transition: background .2s, color .2s; }
 .ht-steps button.on { background: rgba(167, 139, 250, .18); color: var(--violet-300); }
+
+/* Экран упражнения с картинками — всё на один экран */
+.wbody.compact .w-head { margin-bottom: 4px; }
+.wbody.compact .w-ic { width: 52px; height: 52px; border-radius: 18px; }
+.wbody.compact .w-ic .ic { width: 34px; height: 34px; }
+.wbody.compact .w-title { font-size: 24px; }
+.wbody.compact .chip { margin-top: 4px; }
+.wbody.compact .big-ring { width: min(46vw, 184px); margin: 10px auto 8px; }
+.wbody.compact .ring-center .ring-big { font-size: 58px; }
+.wbody.compact .big-ring .ring-center small { font-size: 12px; }
+.wbody.compact .howto { margin: 0; padding: 4px 6px 2px; }
+.wbody.compact .ht-stage { aspect-ratio: 2 / 1; }
+.wbody.compact + .wfoot { margin-top: 12px; }
+.w-more { margin-top: 14px; }

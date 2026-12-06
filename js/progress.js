@@ -282,19 +282,25 @@ function openPhoto(profile, p, photos) {
       <button class="icon-btn glass" id="lb-close" aria-label="Close">✕</button>
     </div>`;
   document.body.appendChild(box);
-  let renamed = false;
-  const close = () => {
-    box.classList.add('out'); setTimeout(() => box.remove(), 220);
-    if (renamed) progressScreen(profile, 'photos');
-  };
+  let renamed = false, closed = false;
   const name = box.querySelector('#lb-name');
-  name.onchange = async () => {
-    const v = name.value.trim();
-    await db.put('photos', { ...p, name: v || undefined });
-    p.name = v || undefined;
+  // Сохраняем имя, если оно изменилось (и при закрытии — iPhone закрывает раньше, чем срабатывает onchange)
+  const saveName = async () => {
+    const v = name.value.trim() || undefined;
+    if (v === (p.name || undefined)) return;
+    p.name = v;
     renamed = true;
+    await db.put('photos', { ...p });
     toast(v ? 'Name saved' : 'Name removed');
   };
+  const close = async () => {
+    if (closed) return;
+    closed = true;
+    box.classList.add('out'); setTimeout(() => box.remove(), 220);
+    await saveName();
+    if (renamed && location.hash.startsWith('#progress')) progressScreen(profile, 'photos');
+  };
+  name.onchange = saveName;
   name.onkeydown = (e) => { if (e.key === 'Enter') name.blur(); };
   box.querySelector('#lb-close').onclick = close;
   box.querySelector('img').onclick = close;
