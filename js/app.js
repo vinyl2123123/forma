@@ -502,6 +502,7 @@ async function settingsHtml() {
   const s = await rem.getSettings();
   const link = await rem.shortcutUrl();
   const wake = await rem.wakeUrl();
+  const wdata = await rem.widgetUrl();
   const steps = await rem.cachedSteps();
   const last = await db.get('lastBackup');
   const lastText = last ? new Date(last).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Never';
@@ -545,6 +546,13 @@ async function settingsHtml() {
     <section class="card glass set-card">
       <div class="set-row"><span>Steps today</span><b class="num">${steps[today()] != null ? fmtSteps(steps[today()]) : '—'}</b></div>
       <div class="copy-box"><code id="st-link">${esc(link)}</code><button class="btn secondary" id="st-copy">Copy link for Shortcuts</button></div>
+    </section>` : ''}
+
+    ${wdata ? `
+    <h2 id="widget">Home Screen widget</h2>
+    <section class="card glass set-card">
+      <div class="set-row"><span>Streak, steps and weight</span><b>Scriptable</b></div>
+      <button class="btn secondary" id="wg-copy">Copy widget script</button>
     </section>` : ''}
 
     <h2 id="backup">Backup</h2>
@@ -637,6 +645,11 @@ function bindSettings() {
     test.disabled = false;
   };
 
+  $('#wg-copy')?.addEventListener('click', async () => {
+    const { widgetScript } = await import('./widget.js');
+    try { await navigator.clipboard.writeText(widgetScript(await rem.widgetUrl())); toast('Script copied ✓'); }
+    catch { toast('Couldn’t copy — try again'); }
+  });
   $('#wk-copy')?.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText($('#wk-link').textContent); toast('Copied ✓'); }
     catch { getSelection().selectAllChildren($('#wk-link')); toast('Select and copy the link'); }

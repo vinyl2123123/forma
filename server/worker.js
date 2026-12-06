@@ -230,12 +230,34 @@ async function handle(request, env) {
     return text(status < 300 ? 'Доброе утро отправлено ✓' : `Не получилось отправить (${status})`);
   }
 
+  // Данные для виджета (Scriptable): …/widget?id=…
+  if (path === '/widget') {
+    const id = url.searchParams.get('id');
+    if (!okId(id)) return json({ error: 'bad id' }, 400);
+    const rec = (await env.REMIND.get(`u:${id}`, 'json')) ?? {};
+    const now = Date.now();
+    const d = localNow(rec.tz, now).date, y = localNow(rec.tz, now - 864e5).date;
+    const trained = rec.doneDate === d;
+    // Серия жива, если тренировался сегодня/вчера или приложение сегодня сказало, что она идёт
+    const alive = trained || rec.doneDate === y || rec.streakDate === d;
+    return json({
+      date: d, streak: alive ? rec.streak ?? 0 : 0, trained,
+      steps: rec.steps?.[d] ?? null,
+      weight: rec.weight ?? null, weightStart: rec.weightStart ?? null, weighedToday: rec.weightDate === d,
+    });
+  }
+
   if (request.method !== 'POST') return text('Not found', 404);
   let body;
   try { body = await request.json(); } catch { return json({ error: 'bad json' }, 400); }
   if (!okId(body.id)) return json({ error: 'bad id' }, 400);
   const key = `u:${body.id}`;
   const rec = (await env.REMIND.get(key, 'json')) ?? { id: body.id, steps: {} };
+  // Вес и серия для виджета — приходят с любым запросом приложения
+  for (const f of ['weight', 'weightStart']) if (Number(body[f]) > 0) rec[f] = Math.round(Number(body[f]) * 10) / 10;
+  if (typeof body.weightDate === 'string') rec.weightDate = body.weightDate;
+  if (body.streak !== undefined) { rec.streak = Number(body.streak) || 0; rec.streakDate = localNow(rec.tz, Date.now()).date; }
+  if (body.doneDate !== undefined) rec.doneDate = body.doneDate;
 
   switch (path) {
     case '/sync': {      // настройки из приложения

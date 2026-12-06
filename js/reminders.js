@@ -52,6 +52,12 @@ async function streakNow() {
   return { streak: s.current, doneDate: s.doneToday ? today() : null };
 }
 
+// Последний вес и самый первый — для виджета
+async function weightNow() {
+  const ws = (await db.all('weights')).filter((w) => w.weight > 0).sort((a, b) => (a.date < b.date ? -1 : 1));
+  return ws.length ? { weight: ws.at(-1).weight, weightDate: ws.at(-1).date, weightStart: ws[0].weight } : {};
+}
+
 const b64uBytes = (s) => {
   const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (s.length % 4)) % 4));
   return Uint8Array.from(bin, (c) => c.charCodeAt(0));
@@ -66,6 +72,7 @@ export async function sync(extra = {}) {
     tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
     origin: location.origin,
     ...(await streakNow()),
+    ...(await weightNow()),
     ...extra,
   }, s.url);
 }
@@ -107,6 +114,7 @@ const morningDone = async () => { const m = await morningState(); return m.weigh
 // После сохранения веса или фото: если всё сделано, сегодня утром больше не напоминать
 export async function morningCheck() {
   const s = await getSettings();
+  if (s.url) api('/state', { ...(await streakNow()), ...(await weightNow()) }, s.url).catch(() => {}); // обновить виджет
   if (!s.url || !s.mOn || (await db.get('mDoneSent')) === today() || !(await morningDone())) return;
   try { await api('/mdone', { date: today() }, s.url); await db.set('mDoneSent', today()); } catch { /* нет сети */ }
 }
@@ -120,7 +128,7 @@ export const skipToday = () => api('/skip', { date: today() });
 export async function markDone() {
   const s = await getSettings();
   if (!s.url) return;
-  try { await api('/done', { date: today(), streak: (await streakNow()).streak }, s.url); } catch { /* нет сети — не страшно */ }
+  try { await api('/done', { date: today(), ...(await streakNow()) }, s.url); } catch { /* нет сети — не страшно */ }
 }
 
 // Шаги: сначала то, что уже сохранено, потом свежие с сервера
@@ -128,7 +136,7 @@ export const cachedSteps = async () => (await db.get('steps')) ?? {};
 export async function pullSteps() {
   const s = await getSettings();
   if (!s.url) return null;
-  try { return (await api('/state', {}, s.url)).steps; } catch { return null; }
+  try { return (await api('/state', { ...(await streakNow()), ...(await weightNow()) }, s.url)).steps; } catch { return null; }
 }
 
 // Ссылка для «Команд»: в конец дописывается число шагов
@@ -141,4 +149,10 @@ export async function shortcutUrl() {
 export async function wakeUrl() {
   const s = await getSettings();
   return s.url ? `${base(s.url)}/wake?id=${await deviceId()}` : '';
+}
+
+// Ссылка с данными для виджета Scriptable
+export async function widgetUrl() {
+  const s = await getSettings();
+  return s.url ? `${base(s.url)}/widget?id=${await deviceId()}` : '';
 }
