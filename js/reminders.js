@@ -3,7 +3,7 @@
 import { db, today } from './db.js';
 import { byDay, streaks } from './activity.js';
 
-const DEFAULTS = { url: '', on: false, from: 17, to: 21, every: 2 };
+const DEFAULTS = { url: '', on: false, from: 17, to: 21, every: 2, mOn: false, mAt: 7 * 60 };
 
 export async function getSettings() {
   return { ...DEFAULTS, ...(await db.get('remind')) };
@@ -61,7 +61,8 @@ const b64uBytes = (s) => {
 export async function sync(extra = {}) {
   const s = await getSettings();
   return api('/sync', {
-    on: s.on, from: s.from, to: s.to, every: s.every,
+    on: s.on, from: s.from, to: s.to, every: s.every, mOn: s.mOn, mAt: s.mAt,
+    ...(await morningDone() ? { mDone: today() } : {}),
     tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
     origin: location.origin,
     ...(await streakNow()),
@@ -69,8 +70,9 @@ export async function sync(extra = {}) {
   }, s.url);
 }
 
-// Включить напоминания: разрешение → подписка → сервер
-export async function enable() {
+// Включить напоминания: разрешение → подписка → сервер.
+// kind: 'on' — «Потренируемся?», 'mOn' — утреннее «вес + фото»
+export async function enable(kind = 'on') {
   const s = await getSettings();
   if (!s.url) throw new Error('Paste your server address first');
   if (!pushSupported()) throw new Error('Open Forma from the Home Screen');
@@ -85,14 +87,30 @@ export async function enable() {
     === btoa(String.fromCharCode(...b64uBytes(key))).replace(/=+$/, '');
   if (sub && !same) { await sub.unsubscribe(); sub = null; }
   sub = sub ?? await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(key) });
-  await saveSettings({ on: true });
-  return sync({ on: true, sub: sub.toJSON() });
+  await saveSettings({ [kind]: true });
+  return sync({ [kind]: true, sub: sub.toJSON() });
 }
 
-export async function disable() {
-  await saveSettings({ on: false });
-  return sync({ on: false }).catch(() => {});
+export async function disable(kind = 'on') {
+  await saveSettings({ [kind]: false });
+  return sync({ [kind]: false }).catch(() => {});
 }
+
+// ----- Утро: вес + фото -----
+// Сегодня уже есть и вес, и фото?
+export async function morningState() {
+  const d = today();
+  const [weights, photos] = await Promise.all([db.all('weights'), db.all('photos')]);
+  return { weight: weights.find((w) => w.date === d)?.weight ?? null, photos: photos.filter((p) => p.date === d).length };
+}
+const morningDone = async () => { const m = await morningState(); return m.weight != null && m.photos > 0; };
+// После сохранения веса или фото: если всё сделано, сегодня утром больше не напоминать
+export async function morningCheck() {
+  const s = await getSettings();
+  if (!s.url || !s.mOn || (await db.get('mDoneSent')) === today() || !(await morningDone())) return;
+  try { await api('/mdone', { date: today() }, s.url); await db.set('mDoneSent', today()); } catch { /* нет сети */ }
+}
+export const morningSnooze = (hours) => api('/msnooze', { hours });
 
 export const sendTest = () => api('/test');
 export const snooze = (hours) => api('/snooze', { hours });

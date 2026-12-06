@@ -325,6 +325,67 @@ const screens = {
 
   nutrition: (p) => nutritionScreen(p),
 
+  // Сюда ведёт утреннее уведомление «вес + фото»
+  async morning(p) {
+    const m = await rem.morningState();
+    const done = m.weight != null && m.photos > 0;
+    view.innerHTML = `
+      <div class="wbody remind morning">
+        ${mascot(done ? 'celebrate' : 'selfie', 'happy', 'm-xl')}
+        <h1 class="center">${done ? 'All set for today' : 'Good morning'}</h1>
+        <section class="card glass mo-card">
+          <div class="mo-row"><span class="plan-ic">${icon('scale')}</span><b>Weight</b>
+            ${m.weight != null ? `<span class="mo-ok num">${Math.round(m.weight * 10) / 10} kg ✓</span>` : ''}</div>
+          <div class="row mo-weight">
+            <input type="number" inputmode="decimal" step="0.1" id="mo-w" placeholder="${Math.round((m.weight ?? p.weight ?? 60) * 10) / 10}" aria-label="Weight, kg">
+            <button class="btn ${m.weight != null ? 'secondary' : ''}" id="mo-save">${m.weight != null ? 'Update' : 'Save'}</button>
+          </div>
+        </section>
+        <section class="card glass mo-card">
+          <div class="mo-row"><span class="plan-ic">${icon('camera')}</span><b>Photo</b>
+            ${m.photos ? `<span class="mo-ok">${m.photos} today ✓</span>` : ''}</div>
+          <label class="btn ${m.photos ? 'secondary' : 'shine'}">${icon('camera')} ${m.photos ? 'Add another' : 'Take photo'}
+            <input type="file" accept="image/*" capture="user" id="mo-ph" hidden></label>
+        </section>
+        ${done ? '<button class="btn big" id="home">Back to Today</button>' : `
+        <div class="row">
+          <button class="btn secondary" data-h="1">In 1 hour</button>
+          <button class="btn secondary" data-h="2">In 2 hours</button>
+        </div>`}
+      </div>`;
+    stagger(view.querySelector('.wbody'));
+    const again = () => screens.morning(p);
+    view.querySelector('#mo-save').onclick = async () => {
+      const v = Number(String(view.querySelector('#mo-w').value).replace(',', '.'));
+      if (!(v >= 25 && v <= 300)) { toast('Enter your weight in kg'); return; }
+      await db.put('weights', { date: today(), weight: v });
+      await db.set('profile', { ...p, weight: v, updatedAt: Date.now() });
+      toast('Weight saved ✓');
+      await rem.morningCheck();
+      again();
+    };
+    view.querySelector('#mo-ph').onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      toast('Saving photo…');
+      try {
+        const { blob, w, h } = await compressImage(file);
+        const ws = (await db.all('weights')).sort((a, b) => a.date.localeCompare(b.date));
+        await db.put('photos', { date: today(), blob, w, h, weight: ws.at(-1)?.weight ?? p.weight, createdAt: Date.now() });
+        toast('Photo saved ✓');
+        await rem.morningCheck();
+        again();
+      } catch { toast('Couldn’t save the photo'); }
+    };
+    view.querySelector('#home')?.addEventListener('click', () => { location.hash = '#today'; });
+    view.querySelectorAll('[data-h]').forEach((b) => (b.onclick = async () => {
+      const h = Number(b.dataset.h);
+      const at = new Date(Date.now() + h * 3600e3).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      try { await rem.morningSnooze(h); toast(`See you at ${at}`); location.hash = '#today'; }
+      catch { toast('No connection. Try again'); }
+    }));
+  },
+
   // Сюда ведёт уведомление «Потренируемся?»
   async remind() {
     const s = streaks(byDay(await db.all('workouts')));
@@ -454,6 +515,19 @@ async function settingsHtml() {
       </div>
       <button class="btn secondary" id="rm-test" ${s.on ? '' : 'disabled'}>${icon('bell')} Send a test</button>
     </section>
+    <section class="card glass set-card">
+      <div class="rm-head">
+        ${icon('scale')}
+        <div class="rm-title"><b>Weight & photo</b><small id="mo-status"></small></div>
+        <label class="switch" aria-label="Morning reminder"><input type="checkbox" id="mo-on" ${s.mOn ? 'checked' : ''}><i></i></label>
+      </div>
+      <div class="row">
+        <div class="field"><label for="mo-h">Every day at</label><select id="mo-h">${Array.from({ length: 9 }, (_, i) => i + 4)
+          .map((h) => `<option value="${h}" ${h === Math.floor(s.mAt / 60) ? 'selected' : ''}>${String(h).padStart(2, '0')}</option>`).join('')}</select></div>
+        <div class="field"><label for="mo-m">Minutes</label><select id="mo-m">${[0, 15, 30, 45]
+          .map((m) => `<option value="${m}" ${m === s.mAt % 60 ? 'selected' : ''}>:${String(m).padStart(2, '0')}</option>`).join('')}</select></div>
+      </div>
+    </section>
 
     ${link ? `
     <h2 id="health">Steps from Health</h2>
@@ -480,6 +554,32 @@ function bindSettings() {
     test.disabled = !s.on;
   };
   showStatus();
+
+  // Утреннее «вес + фото»
+  const moOn = $('#mo-on'), moStatus = $('#mo-status');
+  const hm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  const showMo = async () => { const s = await rem.getSettings(); moStatus.textContent = s.mOn ? `every day at ${hm(s.mAt)}` : 'Off'; };
+  showMo();
+  const moTime = async () => {
+    const s = await rem.saveSettings({ mAt: Number($('#mo-h').value) * 60 + Number($('#mo-m').value) });
+    showMo();
+    if (s.mOn) rem.sync().catch(() => toast('Server didn’t answer'));
+  };
+  $('#mo-h').onchange = moTime;
+  $('#mo-m').onchange = moTime;
+  moOn.onchange = async () => {
+    moOn.disabled = true;
+    try {
+      if (moOn.checked) { await rem.enable('mOn'); toast('Morning reminder on ✓'); }
+      else { await rem.disable('mOn'); toast('Morning reminder off'); }
+    } catch (err) {
+      moOn.checked = false;
+      await rem.saveSettings({ mOn: false });
+      toast(err.message === 'Failed to fetch' ? 'Server didn’t answer' : err.message);
+    }
+    moOn.disabled = false;
+    showMo();
+  };
   // Изменили часы — сохраняем и, если включено, сообщаем серверу
   const change = async (patch) => {
     const s = await rem.saveSettings(patch);
@@ -591,7 +691,7 @@ async function route() {
   releasePhotos();
   const [name, arg] = location.hash.slice(1).split('/');
   const screen = screens[name] ? name : 'today';
-  const tab = TABS.includes(screen) ? screen : screen === 'remind' ? 'today' : 'workout';
+  const tab = TABS.includes(screen) ? screen : ['remind', 'morning'].includes(screen) ? 'today' : 'workout';
   fullscreen(false);
   tabbar.querySelectorAll('a').forEach((a) => a.classList.toggle('active', a.dataset.tab === tab));
   blob.style.transform = `translateX(${TABS.indexOf(tab) * 100}%)`;

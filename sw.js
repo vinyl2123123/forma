@@ -3,7 +3,7 @@
 //
 // ВАЖНО: после любого изменения файлов увеличьте номер версии ниже
 // (v1 → v2 → v3 …). Тогда телефон скачает свежие файлы.
-const CACHE_VERSION = 'forma-v22';
+const CACHE_VERSION = 'forma-v23';
 
 const FILES = [
   './',
@@ -146,7 +146,7 @@ self.addEventListener('push', (event) => {
   event.waitUntil(self.registration.showNotification(d.title || 'Forma', {
     body: d.body || 'Time to train?',
     icon: './icons/icon-192.png',
-    tag: 'remind',
+    tag: d.tag || 'remind',
     renotify: true,
     data: { url: d.url || './#remind' },
   }));

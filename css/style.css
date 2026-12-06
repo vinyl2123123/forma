@@ -771,6 +771,13 @@ a.plan-row:active, .lib-row:active { background: rgba(255, 255, 255, .06); }
 .rm-title { flex: 1; min-width: 0; }
 .rm-title b { display: block; font-size: 17px; }
 .rm-title small { color: var(--muted); font-size: 13px; }
+.rm-head > .ic { width: 44px; height: 44px; flex: none; }
+.mo-card { margin-bottom: 12px; text-align: left; }
+.mo-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.mo-row b { flex: 1; font-size: 17px; }
+.mo-ok { color: #6ee7c8; font-weight: 700; font-size: 15px; }
+.mo-weight input { min-height: 54px; font-size: 20px; font-weight: 700; }
+.mo-weight .btn { min-height: 54px; }
 .set-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 15px; }
 .set-row span { display: flex; align-items: center; gap: 10px; color: var(--muted); }
 .set-row b { font-weight: 700; }

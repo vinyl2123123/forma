@@ -2,6 +2,7 @@
 import { db, today } from './db.js';
 import { allExercises, getTests } from './program.js';
 import { recordsOf, weeklyOf, historyOf } from './stats.js';
+import { morningCheck } from './reminders.js';
 import { barChart, lineChart } from './charts.js';
 import { view, esc, plural, toast, stagger, countUp, unit, icon, mascot } from './ui.js';
 
@@ -168,6 +169,7 @@ async function weightPart(profile) {
     const v = Number(view.querySelector('#w-val').value.replace(',', '.'));
     if (!(v >= 30 && v <= 250)) { toast('Weight must be 30–250 kg'); return; }
     await db.put('weights', { date: today(), weight: v });
+    morningCheck();
     // Профиль хранит текущий вес — по нему считается питание
     await db.set('profile', { ...profile, weight: v, updatedAt: Date.now() });
     toast('Weight saved ✓');
@@ -257,6 +259,7 @@ async function photosPart(profile) {
       const weights = (await db.all('weights')).sort((a, b) => a.date.localeCompare(b.date));
       await db.put('photos', { date: today(), blob, w, h, weight: weights.at(-1)?.weight ?? profile.weight, createdAt: Date.now() });
       toast('Photo saved ✓');
+      morningCheck();
       progressScreen(profile, 'photos');
     } catch (err) {
       console.error(err);

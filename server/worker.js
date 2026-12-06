@@ -3,6 +3,7 @@
 // Что делает:
 //  • раз в 15 минут проверяет, пора ли напомнить о тренировке, и присылает уведомление (Web Push);
 //  • помнит «напомнить через час», «сегодня не получится» и «сегодня уже тренировался»;
+//  • каждое утро в выбранное время напоминает взвеситься и сделать фото (можно отложить);
 //  • принимает шаги из «Команд» iPhone и отдаёт их приложению.
 //
 // Хранит только: адрес для уведомлений телефона, часы напоминаний, часовой пояс и шаги.
@@ -137,6 +138,18 @@ function shouldSend(rec, now) {
   return now - rec.lastSent >= rec.every * 3600e3 - 60e3;
 }
 
+// Утреннее «вес + фото»: один раз в выбранное время (mAt — минуты от полуночи),
+// потом только если отложили. Не шлём, если сегодня уже взвесился и сфотографировался.
+function shouldSendMorning(rec, now) {
+  if (!rec?.mOn || !rec.sub || rec.mAt == null) return false;
+  const { date, minutes } = localNow(rec.tz, now);
+  if (rec.mDone === date) return false;
+  if (rec.mSnooze && now < rec.mSnooze) return false;
+  if (rec.mSnooze && (rec.mLast ?? 0) < rec.mSnooze) return true;            // отложенное — время пришло
+  if (minutes < rec.mAt) return false;
+  return !rec.mLast || localNow(rec.tz, rec.mLast).date !== date;           // первое за день
+}
+
 const MESSAGES = [
   { title: 'Train now? 💪', body: 'Your dragon is ready when you are.' },
   { title: 'Quick workout?', body: '15 minutes at home is enough.' },
@@ -152,12 +165,22 @@ async function tick(env, now = Date.now()) {
   let sent = 0;
   for (const { name } of list.keys) {
     const rec = await env.REMIND.get(name, 'json');
-    if (!shouldSend(rec, now)) continue;
-    const status = await sendPush(env, rec, { ...messageFor(rec), url: './#remind' });
-    rec.lastSent = now;
-    if (status === 404 || status === 410) rec.sub = null; // телефон отписался
+    const jobs = [];
+    if (shouldSendMorning(rec, now)) {
+      jobs.push({ title: 'Good morning ☀️', body: 'Step on the scale and take today’s photo.', url: './#morning', tag: 'morning' });
+      rec.mLast = now;
+    }
+    if (shouldSend(rec, now)) {
+      jobs.push({ ...messageFor(rec), url: './#remind' });
+      rec.lastSent = now;
+    }
+    if (!jobs.length) continue;
+    for (const msg of jobs) {
+      const status = await sendPush(env, rec, msg);
+      if (status === 404 || status === 410) { rec.sub = null; break; } // телефон отписался
+      sent++;
+    }
     await env.REMIND.put(name, JSON.stringify(rec));
-    sent++;
   }
   return sent;
 }
@@ -198,7 +221,8 @@ async function handle(request, env) {
 
   switch (path) {
     case '/sync': {      // настройки из приложения
-      for (const f of ['on', 'from', 'to', 'every', 'tz', 'origin', 'streak', 'doneDate']) if (body[f] !== undefined) rec[f] = body[f];
+      for (const f of ['on', 'from', 'to', 'every', 'tz', 'origin', 'streak', 'doneDate', 'mOn', 'mAt', 'mDone']) if (body[f] !== undefined) rec[f] = body[f];
+      if (rec.mAt != null) rec.mAt = Math.min(23 * 60 + 45, Math.max(0, Math.round(Number(rec.mAt)) || 0));
       if (body.sub !== undefined) rec.sub = body.sub;
       rec.from = Math.min(23, Math.max(0, Number(rec.from ?? 17)));
       rec.to = Math.min(24, Math.max(rec.from + 1, Number(rec.to ?? 21)));
@@ -207,6 +231,8 @@ async function handle(request, env) {
     }
     case '/done': rec.doneDate = body.date; if (body.streak !== undefined) rec.streak = body.streak; break;
     case '/skip': rec.skipDate = body.date; break;
+    case '/mdone': rec.mDone = body.date; rec.mSnooze = null; break;
+    case '/msnooze': rec.mSnooze = Date.now() + Math.min(6, Math.max(0.25, Number(body.hours) || 1)) * 3600e3; break;
     case '/snooze': rec.snoozeUntil = Date.now() + Math.min(6, Math.max(0.25, Number(body.hours) || 1)) * 3600e3; break;
     case '/test': {
       if (!rec.sub) return json({ error: 'no subscription' }, 400);
