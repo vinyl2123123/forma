@@ -3,7 +3,7 @@
 Дракончик тот же (голова, рога, глаза, чёрная чешуя), но **тело как у человека в полный рост**,
 спортивное и без одежды, чтобы было видно положение тела.
 
-На каждое упражнение **3 картинки**: начало, середина, конец.
+На каждое упражнение **3 картинки**: начало, середина, конец. У выпадов и ягодичного моста **2**: начало и конец.
 Ракурс один, самый понятный: почти везде сбоку, у боковой планки и «звёздочки» спереди.
 
 ## Как сделать
@@ -78,38 +78,28 @@ Use the attached images as the exact character reference: the athletic dragon an
 Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Squat, END (bottom): thighs parallel to the floor, heels flat, knees over the toes, chest up, back straight. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
 ```
 
-## 4. Lunges — выпады
+## 4. Lunges — выпады (2 картинки)
 
 ### `lunge-1.png` — начало
 ```
-Use the attached athletic dragon as the exact character reference (same head, horns, eyes, wings, tail, black scaly skin, human-proportioned athletic body, no clothes). Show correct exercise technique clearly. Lunge, START: standing tall, feet together, hands on hips. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
+Use the attached athletic dragon as the exact character reference (same head, horns, eyes, wings, tail, black scaly skin, human-proportioned athletic body, no clothes). Show correct exercise technique clearly. Lunge, START: standing tall and straight, both feet together side by side, legs straight, hands on hips, looking forward. Not stepping yet. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
 ```
 
-### `lunge-2.png` — середина
+### `lunge-2.png` — конец
 ```
-Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Lunge, MIDDLE: big step forward with the right leg, starting to bend both knees, torso upright. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
-```
-
-### `lunge-3.png` — конец
-```
-Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Lunge, END (bottom): both knees bent at 90 degrees, front knee over the front foot, back knee almost touching the floor, torso upright. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
+Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Lunge, END (bottom): a big step forward with the right leg, both knees bent at 90 degrees, front knee directly over the front foot, back knee almost touching the floor, torso upright, hands on hips. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
 ```
 
-## 5. Glute bridge — ягодичный мост
+## 5. Glute bridge — ягодичный мост (2 картинки)
 
 ### `bridge-1.png` — начало
 ```
-Use the attached athletic dragon as the exact character reference (same head, horns, eyes, wings, tail, black scaly skin, human-proportioned athletic body, no clothes). Show correct exercise technique clearly. Glute bridge, START: lying on the back, knees bent, feet flat on the floor close to the hips, arms along the body. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
+Use the attached athletic dragon as the exact character reference (same head, horns, eyes, wings, tail, black scaly skin, human-proportioned athletic body, no clothes). Show correct exercise technique clearly. Glute bridge, START: lying flat on the back on the floor, the hips and buttocks RESTING ON THE FLOOR (not lifted at all), the whole back touching the floor, knees bent and pointing up, feet flat on the floor close to the buttocks, arms along the body palms down. Relaxed starting position before lifting. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
 ```
 
-### `bridge-2.png` — середина
+### `bridge-2.png` — конец
 ```
-Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Glute bridge, MIDDLE: hips lifted halfway off the floor, feet and shoulders stay on the floor. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
-```
-
-### `bridge-3.png` — конец
-```
-Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Glute bridge, END (top): knees, hips and shoulders in one straight line, glutes squeezed, arms on the floor. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
+Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Glute bridge, END (top): from the previous pose, the hips are now lifted high off the floor so that knees, hips and shoulders form one straight diagonal line, glutes squeezed, shoulders, feet and arms stay on the floor. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
 ```
 
 ## 6. Calf raises — подъёмы на носки
