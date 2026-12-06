@@ -3,7 +3,7 @@
 Дракончик тот же (голова, рога, глаза, чёрная чешуя), но **тело как у человека в полный рост**,
 спортивное и без одежды, чтобы было видно положение тела.
 
-На каждое упражнение **3 картинки**: начало, середина, конец. У выпадов и ягодичного моста **2**: начало и конец.
+На каждое упражнение **3 картинки**: начало, середина, конец. У выпадов, ягодичного моста, подъёмов на носки и скручиваний **2**: начало и конец. У планки и боковой планки **1**: как держать.
 Ракурс один, самый понятный: почти везде сбоку, у боковой планки и «звёздочки» спереди.
 
 ## Как сделать
@@ -102,72 +102,42 @@ Use the attached athletic dragon as the exact character reference (same head, ho
 Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Glute bridge, END (top): from the previous pose, the hips are now lifted high off the floor so that knees, hips and shoulders form one straight diagonal line, glutes squeezed, shoulders, feet and arms stay on the floor. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
 ```
 
-## 6. Calf raises — подъёмы на носки
+## 6. Calf raises — подъёмы на носки (2 картинки)
 
 ### `calf-1.png` — начало
 ```
-Use the attached athletic dragon as the exact character reference (same head, horns, eyes, wings, tail, black scaly skin, human-proportioned athletic body, no clothes). Show correct exercise technique clearly. Calf raise, START: standing tall next to a plain wall, one paw lightly touching the wall, heels on the floor. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
+Use the attached athletic dragon as the exact character reference (same head, horns, eyes, wings, tail, black scaly skin, human-proportioned athletic body, no clothes). Show correct exercise technique clearly. Calf raise, START: standing tall and straight next to a plain wall, one paw lightly touching the wall for balance, both heels flat on the floor. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
 ```
 
-### `calf-2.png` — середина
+### `calf-2.png` — конец
 ```
-Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Calf raise, MIDDLE: rising halfway onto the toes, body straight. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
-```
-
-### `calf-3.png` — конец
-```
-Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Calf raise, END (top): highest point on tiptoes, heels high, body straight and tall. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
+Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Calf raise, END (top): same place by the wall, risen high onto the toes, heels lifted as high as possible, body straight and tall. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
 ```
 
-## 7. Plank — планка
+## 7. Plank — планка (1 картинка)
 
-### `plank-1.png` — начало
+### `plank-1.png` — как держать
 ```
-Use the attached athletic dragon as the exact character reference (same head, horns, eyes, wings, tail, black scaly skin, human-proportioned athletic body, no clothes). Show correct exercise technique clearly. Plank, START: kneeling on the floor on forearms, elbows directly under the shoulders, forearms parallel. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
-```
-
-### `plank-2.png` — середина
-```
-Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Plank, MIDDLE: knees lifted, stepping the feet back one by one, forearms still under the shoulders. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
+Use the attached athletic dragon as the exact character reference (same head, horns, eyes, wings, tail, black scaly skin, human-proportioned athletic body, no clothes). Show correct exercise technique clearly. Plank hold: forearm plank, elbows directly under the shoulders, forearms parallel on the floor, up on the toes, body in one perfectly straight line from head to heels, hips not too high and not sagging, looking at the floor. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
 ```
 
-### `plank-3.png` — конец
+## 8. Side plank — боковая планка (1 картинка)
+
+### `sideplank-1.png` — как держать
 ```
-Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Plank, END (hold): forearm plank, body in one perfectly straight line from head to heels, hips not too high and not sagging, looking at the floor. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
+Use the attached athletic dragon as the exact character reference (same head, horns, eyes, wings, tail, black scaly skin, human-proportioned athletic body, no clothes). Show correct exercise technique clearly. Side plank hold: lying on the left side propped up on the left forearm, elbow directly under the shoulder, legs straight and stacked, hips lifted so the body forms one straight line from head to feet, right paw on the hip. One single figure, strict front view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
 ```
 
-## 8. Side plank — боковая планка
-
-### `sideplank-1.png` — начало
-```
-Use the attached athletic dragon as the exact character reference (same head, horns, eyes, wings, tail, black scaly skin, human-proportioned athletic body, no clothes). Show correct exercise technique clearly. Side plank, START: lying on the left side, propped up on the left forearm, elbow directly under the shoulder, legs straight and stacked. One single figure, strict front view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
-```
-
-### `sideplank-2.png` — середина
-```
-Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Side plank, MIDDLE: hips lifting halfway off the floor. One single figure, strict front view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
-```
-
-### `sideplank-3.png` — конец
-```
-Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Side plank, END (hold): hips fully lifted, body in one straight line from head to feet, right paw on the hip. One single figure, strict front view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
-```
-
-## 9. Crunches — скручивания
+## 9. Crunches — скручивания (2 картинки)
 
 ### `crunch-1.png` — начало
 ```
-Use the attached athletic dragon as the exact character reference (same head, horns, eyes, wings, tail, black scaly skin, human-proportioned athletic body, no clothes). Show correct exercise technique clearly. Crunch, START: lying on the back, knees bent, feet flat on the floor, fingertips lightly behind the head, elbows wide. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
+Use the attached athletic dragon as the exact character reference (same head, horns, eyes, wings, tail, black scaly skin, human-proportioned athletic body, no clothes). Show correct exercise technique clearly. Crunch, START: lying flat on the back, the WHOLE back, shoulders and head resting on the floor (not lifted at all), knees bent and pointing up, feet flat on the floor hip-width apart, fingertips lightly behind the head, elbows out wide. Relaxed starting position. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
 ```
 
-### `crunch-2.png` — середина
+### `crunch-2.png` — конец
 ```
-Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Crunch, MIDDLE: head and shoulders lifting slightly, a fist-sized gap between chin and chest. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
-```
-
-### `crunch-3.png` — конец
-```
-Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Crunch, END (top): shoulder blades off the floor, lower back stays on the floor, elbows still wide, not pulling the neck. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
+Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Crunch, END (top): from the previous pose, head and shoulder blades lifted off the floor toward the knees, lower back still pressed to the floor, feet stay flat, elbows wide, a fist-sized gap between chin and chest, not pulling the neck. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
 ```
 
 ## 10. Leg raises — подъёмы ног
