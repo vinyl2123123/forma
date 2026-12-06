@@ -501,6 +501,7 @@ const hourOptions = (from, to, cur) => Array.from({ length: to - from + 1 }, (_,
 async function settingsHtml() {
   const s = await rem.getSettings();
   const link = await rem.shortcutUrl();
+  const wake = await rem.wakeUrl();
   const steps = await rem.cachedSteps();
   const last = await db.get('lastBackup');
   const lastText = last ? new Date(last).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Never';
@@ -536,6 +537,7 @@ async function settingsHtml() {
         <div class="field"><label for="mo-m">Minutes</label><select id="mo-m">${[0, 15, 30, 45]
           .map((m) => `<option value="${m}" ${m === s.mAt % 60 ? 'selected' : ''}>:${String(m).padStart(2, '0')}</option>`).join('')}</select></div>
       </div>
+      ${wake ? `<div class="copy-box"><code id="wk-link">${esc(wake)}</code><button class="btn secondary" id="wk-copy">Copy link for the alarm</button></div>` : ''}
     </section>
 
     ${link ? `
@@ -635,6 +637,10 @@ function bindSettings() {
     test.disabled = false;
   };
 
+  $('#wk-copy')?.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('#wk-link').textContent); toast('Copied ✓'); }
+    catch { getSelection().selectAllChildren($('#wk-link')); toast('Select and copy the link'); }
+  });
   $('#st-copy')?.addEventListener('click', async () => {
     const text = $('#st-link').textContent;
     try { await navigator.clipboard.writeText(text); toast('Copied ✓'); }

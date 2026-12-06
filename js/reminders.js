@@ -136,3 +136,9 @@ export async function shortcutUrl() {
   const s = await getSettings();
   return s.url ? `${base(s.url)}/steps?id=${await deviceId()}&n=` : '';
 }
+
+// Ссылка для будильника: «Будильник выключен» → эта ссылка → сразу уведомление «Доброе утро»
+export async function wakeUrl() {
+  const s = await getSettings();
+  return s.url ? `${base(s.url)}/wake?id=${await deviceId()}` : '';
+}

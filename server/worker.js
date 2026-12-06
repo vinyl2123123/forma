@@ -212,6 +212,22 @@ async function handle(request, env) {
     return text(`Saved ${n} steps for ${date} ✓`);
   }
 
+  // Будильник из «Команд»: …/wake?id=…  → сразу шлём «Доброе утро» (если сегодня ещё не взвешивался)
+  if (path === '/wake') {
+    const id = url.searchParams.get('id');
+    if (!okId(id)) return text('Wrong id', 400);
+    const key = `u:${id}`;
+    const rec = await env.REMIND.get(key, 'json');
+    if (!rec?.sub) return text('Turn on reminders in Forma first', 400);
+    const now = Date.now();
+    if (rec.mDone === localNow(rec.tz, now).date) return text('Already done today ✓');
+    const status = await sendPush(env, rec, { title: 'Good morning ☀️', body: 'Warm-up, weight and today’s photo.', url: './#morning', tag: 'morning' });
+    if (status === 404 || status === 410) rec.sub = null;
+    rec.mLast = now;                        // утреннее по времени сегодня уже не нужно
+    await env.REMIND.put(key, JSON.stringify(rec));
+    return text(status < 300 ? 'Good morning sent ✓' : `Push failed (${status})`);
+  }
+
   if (request.method !== 'POST') return text('Not found', 404);
   let body;
   try { body = await request.json(); } catch { return json({ error: 'bad json' }, 400); }
