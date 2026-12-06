@@ -152,6 +152,21 @@ export const WARMUP = [
 ];
 export const WARMUP_SECONDS = 30;
 
+// День восстановления: лёгкая растяжка, каждое движение по 45 секунд
+export const STRETCH = [
+  { name: 'Neck rolls', icon: 'arrows', tip: 'Slow circles, both directions. No jerks.' },
+  { name: 'Chest opener', icon: 'biceps', tip: 'Clasp hands behind your back, lift them a little, open your chest.' },
+  { name: 'Cat – cow', icon: 'circle', tip: 'On hands and knees: round your back up, then let it sag gently. Slow breaths.' },
+  { name: 'Child’s pose', icon: 'moon', tip: 'Sit back on your heels, arms forward, forehead to the floor. Relax.' },
+  { name: 'Seated forward fold', icon: 'leg', tip: 'Legs straight, reach for your toes with a long back. Don’t bounce.' },
+  { name: 'Quad stretch', icon: 'ballet', tip: 'Standing, pull one heel to your glutes. Switch legs halfway.', sides: true },
+  { name: 'Hip flexor stretch', icon: 'walking', tip: 'Low lunge with the back knee down, push hips forward. Switch halfway.', sides: true },
+  { name: 'Lying twist', icon: 'cyclone', tip: 'On your back, drop both knees to one side, look the other way. Switch halfway.', sides: true },
+  { name: 'Deep breathing', icon: 'relieved', tip: 'Lie on your back, slow breath in for 4, out for 6.' },
+];
+export const STRETCH_SECONDS = 45;
+export const RECOVERY_PER_WEEK = 2;
+
 // Упражнения стартового теста
 export const TEST = [
   { id: 'pushup', task: 'Do as many push-ups as you can without stopping. If classic ones are too hard for now, do them on your knees and mark it below.' },

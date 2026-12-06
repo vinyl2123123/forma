@@ -1,6 +1,6 @@
 // Экраны вкладки «Тренировка»: план, сама тренировка, тест, список упражнений.
 import { db, today } from './db.js';
-import { GROUPS, WARMUP, WARMUP_SECONDS, TEST, LIBRARY } from './exercises.js';
+import { GROUPS, WARMUP, WARMUP_SECONDS, TEST, LIBRARY, STRETCH, STRETCH_SECONDS, RECOVERY_PER_WEEK } from './exercises.js';
 import {
   allExercises, getProgress, getTests, buildPlan, initialTargets, guessResults,
   applyControlTest, applyResults, completionOf, intensityOf,
@@ -12,6 +12,7 @@ import {
 } from './ui.js';
 import { recordsOf, newRecords } from './stats.js';
 import { markDone } from './reminders.js';
+import { recoveryThisWeek } from './activity.js';
 
 // Таймер, который сейчас идёт (останавливаем при уходе с экрана)
 let timer = null;
@@ -69,6 +70,8 @@ export async function workoutHome(profile) {
 
   const workouts = await db.all('workouts');
   const doneToday = workouts.some((w) => w.date === today());
+  const recLeft = RECOVERY_PER_WEEK - recoveryThisWeek(workouts);
+  const recToday = workouts.some((w) => w.date === today() && w.recovery);
   const check = await getCheckin();
   const FEELS = [['great', 'Great', 'voltage'], ['ok', 'Okay', 'smile'], ['tired', 'Tired', 'relieved'], ['sore', 'Sore all over', 'hot']];
   const PARTS = [['arms', 'Arms'], ['legs', 'Legs'], ['core', 'Core'], ['back', 'Back']];
@@ -91,7 +94,7 @@ export async function workoutHome(profile) {
       <div class="choices" id="ci-focus">${Object.entries(FOCUS).map(([k, f]) => `<button class="choice" data-v="${k}">${f.name}</button>`).join('')}</div>
     </section>
     <section class="card glass plan" id="plan"></section>
-    <button class="btn big shine" id="go">Start workout</button>
+    <div id="start-btns"></div>
 
     <h2>All exercises</h2>
     ${libraryHtml(exercises, progress)}
@@ -118,6 +121,14 @@ export async function workoutHome(profile) {
           <div><b>${esc(it.name)}</b><small>${esc(it.variantName)}</small></div>
           <span class="plan-amount num">${it.sets}×${it.target}<small>${unit(it.type)}${it.perSide ? '/side' : ''}</small></span>
         </a>`).join('')}`;
+    // Всё болит — день восстановления становится главной кнопкой
+    const rest = plan.feel === 'sore';
+    const recBtn = `<button class="btn ${rest ? 'big shine rec' : 'secondary'}" id="rec" ${recLeft > 0 && !recToday ? '' : 'disabled'}>
+      <span class="rec-t">${icon('moon')} Recovery day · ${Math.round(STRETCH.length * STRETCH_SECONDS / 60)} min</span><small>${recToday ? 'done today' : `${Math.max(0, recLeft)} of ${RECOVERY_PER_WEEK} left this week`}</small></button>`;
+    const goBtn = `<button class="btn ${rest ? 'secondary' : 'big shine'}" id="go">Start workout</button>`;
+    view.querySelector('#start-btns').innerHTML = rest ? recBtn + goBtn : goBtn + recBtn;
+    view.querySelector('#go').onclick = start;
+    view.querySelector('#rec').onclick = startRecovery;
   };
   const pick = (id, fn) => view.querySelector(`#${id}`).onclick = (e) => {
     const b = e.target.closest('.choice');
@@ -134,9 +145,14 @@ export async function workoutHome(profile) {
     if (check.focus && FOCUS[check.focus].groups.every((g) => check.sore.flatMap((k) => SORE[k]).includes(g))) check.focus = undefined;
   });
   pick('ci-focus', (v) => { check.focus = v; });
-  render();
 
-  view.querySelector('#go').onclick = async () => {
+  async function startRecovery() {
+    unlockAudio();
+    const state = { startedAt: Date.now(), recovery: true, items: [], phase: 'warmup', warm: 0 };
+    await saveCurrent(state);
+    runWorkout(state);
+  }
+  async function start() {
     unlockAudio();
     const state = {
       startedAt: Date.now(), rest: plan.rest, focus: plan.focus, feel: plan.feel, minutesGoal: plan.minutesGoal,
@@ -145,7 +161,8 @@ export async function workoutHome(profile) {
     };
     await saveCurrent(state);
     runWorkout(state);
-  };
+  }
+  render();
   view.querySelector('#add').onclick = () => { location.hash = '#addex'; };
   view.querySelector('#retest').onclick = () => { location.hash = '#test/control'; };
 }
@@ -174,14 +191,14 @@ async function runWorkout(s) {
   stopTimers();
   fullscreen(true);
   keepAwake(true);
-  const step = { warmup: warmupStep, set: setStep, rest: restStep, finish: finishStep }[s.phase];
+  const step = { warmup: warmupStep, set: setStep, rest: restStep, finish: s.recovery ? finishRecovery : finishStep }[s.phase];
   await step(s);
 }
 
 // Верхняя строка: крестик и прогресс всей тренировки
 function topbar(s, label) {
-  const total = s.items.reduce((n, it) => n + it.sets, 0);
-  const done = s.items.reduce((n, it) => n + it.done.length, 0);
+  const total = s.recovery ? STRETCH.length : s.items.reduce((n, it) => n + it.sets, 0);
+  const done = s.recovery ? s.warm : s.items.reduce((n, it) => n + it.done.length, 0);
   return `
     <div class="wtop">
       <button class="icon-btn glass" id="quit" aria-label="End workout">✕</button>
@@ -210,36 +227,46 @@ function bindTop(s) {
 
 // ----- Разминка -----
 async function warmupStep(s) {
-  const w = WARMUP[s.warm];
+  const LIST = s.recovery ? STRETCH : WARMUP;
+  const SECS = s.recovery ? STRETCH_SECONDS : WARMUP_SECONDS;
+  const w = LIST[s.warm];
+  const nextName = s.warm + 1 < LIST.length ? LIST[s.warm + 1].name : s.recovery ? 'done' : 'main workout';
   view.innerHTML = `
-    ${topbar(s, `Warm-up · ${s.warm + 1} of ${WARMUP.length}`)}
+    ${topbar(s, `${s.recovery ? 'Stretch' : 'Warm-up'} · ${s.warm + 1} of ${LIST.length}`)}
     <div class="wbody">
-      ${mascot('warmup', 'happy', 'm-md')}
+      ${s.recovery ? `<div class="w-head center-head"><span class="w-ic glass">${icon(w.icon)}</span></div>` : mascot('warmup', 'happy', 'm-md')}
       <h1 class="w-title center">${w.name}</h1>
-      ${ringHtml(`<b class="num ring-big" id="sec">${WARMUP_SECONDS}</b><small>seconds</small>`)}
-      <p class="hint center">Next: ${s.warm + 1 < WARMUP.length ? WARMUP[s.warm + 1].name : 'main workout'}</p>
+      ${w.tip ? `<p class="hint center">${esc(w.tip)}</p>` : ''}
+      ${ringHtml(`<b class="num ring-big" id="sec">${SECS}</b><small id="side">${w.sides ? 'side 1' : 'seconds'}</small>`)}
+      <p class="hint center">Next: ${nextName}</p>
     </div>
     <div class="wfoot">
       <button class="btn" id="next">Next</button>
-      <button class="btn secondary" id="skip">Skip warm-up</button>
+      ${s.recovery ? '' : '<button class="btn secondary" id="skip">Skip warm-up</button>'}
     </div>`;
   bindTop(s);
   const go = async (skipAll) => {
     stopTimers();
-    if (skipAll || s.warm + 1 >= WARMUP.length) { s.phase = 'set'; s.ex = 0; s.set = 0; }
+    if (s.recovery && s.warm + 1 >= LIST.length) { s.warm++; s.phase = 'finish'; }
+    else if (skipAll || s.warm + 1 >= LIST.length) { s.phase = 'set'; s.ex = 0; s.set = 0; }
     else s.warm++;
     await saveCurrent(s);
     runWorkout(s);
   };
   const ring = view.querySelector('#timer-ring');
   const sec = view.querySelector('#sec');
+  const side = view.querySelector('#side');
+  let switched = false;
   timer = startTimer({
-    seconds: WARMUP_SECONDS,
-    onTick: (left, frac) => { sec.textContent = left; setRing(ring, frac); },
+    seconds: SECS,
+    onTick: (left, frac) => {
+      sec.textContent = left; setRing(ring, frac);
+      if (w.sides && !switched && left <= SECS / 2) { switched = true; side.textContent = 'side 2'; beep(520, 220); toast('Switch sides'); }
+    },
     onDone: () => go(false),
   });
   view.querySelector('#next').onclick = () => go(false);
-  view.querySelector('#skip').onclick = () => go(true);
+  view.querySelector('#skip')?.addEventListener('click', () => go(true));
 }
 
 // ----- Подход -----
@@ -377,6 +404,26 @@ async function restStep(s) {
     await saveCurrent(s);
     run(Math.round((s.restEnd - Date.now()) / 1000));
   };
+}
+
+// ----- Итог дня восстановления -----
+async function finishRecovery(s) {
+  await db.put('workouts', {
+    date: today(), startedAt: s.startedAt, finishedAt: Date.now(), recovery: true,
+    items: [], completion: 1, effort: 0, intensity: .2,
+  });
+  await clearCurrent();
+  keepAwake(false);
+  markDone();
+  view.innerHTML = `
+    <div class="wbody">
+      ${mascot('sleep', 'sleepy', 'm-lg')}
+      <h1 class="center">Recovery done</h1>
+      <p class="subtitle center">Your streak is safe. Muscles grow while you rest.</p>
+    </div>
+    <div class="wfoot"><button class="btn big" id="home">Back to Today</button></div>`;
+  stagger(view.querySelector('.wbody'));
+  view.querySelector('#home').onclick = () => { location.hash = '#today'; };
 }
 
 // ----- Итог -----

@@ -2,7 +2,7 @@
 // Тексты интерфейса — на английском, комментарии — на русском.
 import { db, askPersistentStorage, today } from './db.js';
 import { nutritionScreen } from './nutrition.js';
-import { byDay, streaks, activityHtml, bindActivity, demoWorkouts, dateKey } from './activity.js';
+import { byDay, streaks, activityHtml, bindActivity, demoWorkouts, dateKey, recoveryDays } from './activity.js';
 import { view, tabbar, esc, plural, toast, countUp, stagger, fullscreen, icon, mascot } from './ui.js';
 import { workoutHome, testScreen, exerciseScreen, addExerciseScreen, stopTimers } from './workout.js';
 import { getProgress, getTests, allExercises, buildPlan, getCheckin, FOCUS } from './program.js';
@@ -210,8 +210,10 @@ async function loadWorkouts() {
 const screens = {
   async today(p) {
     const now = new Date();
-    const days = byDay(await loadWorkouts());
+    const allW = await loadWorkouts();
+    const days = byDay(allW);
     const s = streaks(days);
+    const trained = allW.filter((w) => !w.recovery).length;
     const weekday = now.toLocaleDateString('en-US', { weekday: 'long' });
     const month = now.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
     const year = String(now.getFullYear()).slice(2);
@@ -289,7 +291,7 @@ const screens = {
       </section>
 
       <section class="stats">
-        <div class="stat glass"><b class="num">${s.total}</b><span>${plural(s.total, 'workout')}</span></div>
+        <div class="stat glass"><b class="num">${trained}</b><span>${plural(trained, 'workout')}</span></div>
         <div class="stat glass"><b class="num">${s.best}</b><span>best streak</span></div>
         ${stepsToday != null
           ? `<div class="stat glass"><b class="num" id="steps">${fmtSteps(stepsToday)}</b><span>steps today</span></div>`
@@ -298,7 +300,7 @@ const screens = {
       ${DEMO ? '<p class="hint" style="text-align:center">Showing sample data (address with ?demo)</p>' : ''}`;
 
     stagger();
-    bindActivity(view.querySelector('.activity'), days, steps, p.createdAt ? dateKey(new Date(p.createdAt)) : null);
+    bindActivity(view.querySelector('.activity'), days, steps, p.createdAt ? dateKey(new Date(p.createdAt)) : null, recoveryDays(allW));
     // Свежие шаги с сервера: если изменились — обновляем цифру
     if (!DEMO) rem.pullSteps().then((fresh) => {
       const n = fresh?.[today()];

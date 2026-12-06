@@ -56,13 +56,13 @@ export function recordsOf(workouts, exercises) {
         if (!best[it.id] || d > best[it.id].value) best[it.id] = { value: d, date: w.date };
       }
     }
-    if (w.finishedAt && w.startedAt) longest = Math.max(longest, Math.round((w.finishedAt - w.startedAt) / 60000));
+    if (!w.recovery && w.finishedAt && w.startedAt) longest = Math.max(longest, Math.round((w.finishedAt - w.startedAt) / 60000));
   }
   const s = streaks(byDay(workouts));
   const list = exercises
     .filter((e) => best[e.id])
     .map((e) => ({ id: e.id, name: e.name, icon: e.icon ?? 'star', type: e.type, perSide: e.perSide, ...best[e.id] }));
-  return { list, best, totalReps, longest, streak: s.current, bestStreak: s.best, total: workouts.length };
+  return { list, best, totalReps, longest, streak: s.current, bestStreak: s.best, total: workouts.filter((w) => !w.recovery).length };
 }
 
 // Новые рекорды в только что законченной тренировке

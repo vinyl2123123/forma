@@ -8,13 +8,25 @@ const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); r
 
 // Интенсивность 0…1 → уровень цвета 1…4
 export const levelOf = (v) => (v <= 0 ? 0 : v < .35 ? 1 : v < .6 ? 2 : v < .85 ? 3 : 4);
-const LEVEL_TEXT = ['no workout', 'light', 'medium', 'hard', 'max'];
+const LEVEL_TEXT = { 0: 'no workout', 1: 'light', 2: 'medium', 3: 'hard', 4: 'max', r: 'recovery day' };
 
 // Собираем тренировки по дням: { '2026-12-03': 0.8, … } (берём самую сильную за день)
 export function byDay(workouts) {
   const map = {};
   for (const w of workouts) map[w.date] = Math.max(map[w.date] ?? 0, w.intensity ?? .5);
   return map;
+}
+
+// Дни, когда был только день восстановления (без обычной тренировки)
+export function recoveryDays(workouts) {
+  const real = new Set(workouts.filter((w) => !w.recovery).map((w) => w.date));
+  return new Set(workouts.filter((w) => w.recovery && !real.has(w.date)).map((w) => w.date));
+}
+// Сколько дней восстановления на этой неделе (с понедельника)
+export function recoveryThisWeek(workouts) {
+  const now = new Date();
+  const monday = dateKey(addDays(now, -((now.getDay() + 6) % 7)));
+  return new Set(workouts.filter((w) => w.recovery && w.date >= monday).map((w) => w.date)).size;
 }
 
 // Серия: сколько дней подряд были тренировки.
@@ -45,7 +57,7 @@ const monthStart = (d) => new Date(d.getFullYear(), d.getMonth(), 1);
 export const STEP_GOAL = 8000;
 const fmtSteps = (n) => n.toLocaleString('en-US');
 
-function monthGrid(days, y, m, steps = {}, start = null) {
+function monthGrid(days, y, m, steps = {}, start = null, rec = new Set()) {
   const today = new Date();
   const todayKey = dateKey(today);
   const count = new Date(y, m + 1, 0).getDate();
@@ -56,7 +68,7 @@ function monthGrid(days, y, m, steps = {}, start = null) {
     const date = new Date(y, m, d);
     const k = dateKey(date);
     const future = date > today && k !== todayKey;
-    const lvl = levelOf(days[k] ?? 0);
+    const lvl = rec.has(k) ? 'r' : levelOf(days[k] ?? 0);
     const st = steps[k] >= STEP_GOAL ? ' st' : '';
     const sd = k === start ? ' start' : '';
     html += `<button class="c l${lvl}${st}${sd}${future ? ' future' : ''}${k === todayKey ? ' today' : ''}" data-date="${k}" data-l="${lvl}"
@@ -79,11 +91,11 @@ export function activityHtml() {
     <div class="cal"></div>
     <div class="heat-foot">
       <span class="heat-info"></span>
-      <span class="legend">less <i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> more</span>
+      <span class="legend"><i class="lr"></i> rest · less <i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> more</span>
     </div>`;
 }
 
-export function bindActivity(root, days, steps = {}, start = null) {
+export function bindActivity(root, days, steps = {}, start = null, rec = new Set()) {
   const cal = root.querySelector('.cal');
   const label = root.querySelector('.mn-label');
   const info = root.querySelector('.heat-info');
@@ -100,11 +112,11 @@ export function bindActivity(root, days, steps = {}, start = null) {
     const y = cur.getFullYear(), m = cur.getMonth();
     const opts = { month: 'long', ...(y !== now.getFullYear() ? { year: 'numeric' } : {}) };
     label.textContent = cur.toLocaleDateString('en-US', opts);
-    cal.innerHTML = monthGrid(days, y, m, steps, start);
+    cal.innerHTML = monthGrid(days, y, m, steps, start, rec);
     cal.classList.remove('from-l', 'from-r');
     if (dir) { void cal.offsetWidth; cal.classList.add(dir > 0 ? 'from-r' : 'from-l'); }
     const prefix = `${y}-${String(m + 1).padStart(2, '0')}-`;
-    const n = keys.filter((k) => k.startsWith(prefix)).length;
+    const n = keys.filter((k) => k.startsWith(prefix) && !rec.has(k)).length;
     summary = n ? `${n} ${n === 1 ? 'workout' : 'workouts'} this month` : 'No workouts this month';
     info.textContent = summary;
     prev.disabled = cur <= min;
