@@ -54,7 +54,15 @@ async function records() {
       <div class="rec glass">${icon('trophy')}<b class="num" data-n="${r.bestStreak}">0</b><small>best streak, days</small></div>
       <div class="rec glass">${icon('stopwatch')}<b class="num" data-n="${plank}">0</b><small>sec — longest plank</small></div>
       <div class="rec glass">${icon('lifting')}<b class="num" data-n="${r.total}">0</b><small>${plural(r.total, 'workout')} total</small></div>
-      <div class="rec glass">${icon('numbers')}<b class="num" data-n="${r.totalReps}">0</b><small>${plural(r.totalReps, 'rep')} total</small></div>
+      <button class="rec glass rec-btn" id="reps-btn" aria-expanded="false">${icon('numbers')}<b class="num" data-n="${r.totalReps}">0</b><small>${plural(r.totalReps, 'rep')} total <span class="chev">›</span></small></button>
+    </section>
+    <section class="card glass lib" id="reps-list" hidden>
+      <div class="card-title"><b>By exercise</b><span>all time</span></div>
+      ${r.totals.map((x) => `
+        <a class="lib-row" href="#progress/ex:${x.id}"><span class="plan-ic">${icon(x.icon)}</span>
+          <div><b>${esc(x.name)}</b><small>${x.times} ${plural(x.times, 'time')}</small></div>
+          <span class="plan-amount num">${x.type === 'time' ? fmtDur(x.total) : x.total.toLocaleString('en-US')}<small>${x.type === 'time' ? 'min' : plural(x.total, 'rep')}</small></span></a>`).join('')
+        || '<p class="placeholder" style="padding:18px">No reps yet.</p>'}
     </section>
     <section class="card glass lib">
       <div class="card-title"><b>Best set</b><span>all time</span></div>
@@ -66,7 +74,19 @@ async function records() {
     </section>`;
   stagger();
   view.querySelectorAll('[data-n]').forEach((el) => countUp(el, Number(el.dataset.n)));
+  const btn = view.querySelector('#reps-btn');
+  const list = view.querySelector('#reps-list');
+  btn.onclick = () => {
+    const open = list.hidden;
+    list.hidden = !open;
+    list.classList.remove('rise');
+    list.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', open);
+    if (open) list.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
 }
+// Секунды → «12:30»
+const fmtDur = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 
 // ===================================================================
 // Графики упражнений по неделям

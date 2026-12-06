@@ -48,11 +48,19 @@ export function weeklyOf(workouts, exId) {
 const TEST_TYPES = { pushup: 'reps', squat: 'reps', plank: 'time', crunch: 'reps' };
 export function recordsOf(workouts, exercises, tests = []) {
   const best = {}; // id → { value, date }
+  const sum = {};  // id → { total: повторов или секунд за всё время, times: сколько раз делали }
+  const add = (id, v, fresh) => {
+    const x = (sum[id] ??= { total: 0, times: 0 });
+    x.total += v;
+    if (fresh) x.times++;
+  };
   let totalReps = 0, longest = 0;
   for (const w of workouts) {
     for (const it of w.items ?? []) {
+      let fresh = true;
       for (const d of it.done) {
         if (d == null) continue;
+        add(it.id, d * (it.perSide ? 2 : 1), fresh); fresh = false;
         if (it.type === 'reps') totalReps += d * (it.perSide ? 2 : 1);
         if (!best[it.id] || d > best[it.id].value) best[it.id] = { value: d, date: w.date };
       }
@@ -64,6 +72,7 @@ export function recordsOf(workouts, exercises, tests = []) {
       const v = Number(t.results?.[id]);
       if (!v) continue;
       if (type === 'reps') totalReps += v;
+      add(id, v, true);
       if (!best[id] || v > best[id].value) best[id] = { value: v, date: t.date, test: true };
     }
   }
@@ -71,7 +80,11 @@ export function recordsOf(workouts, exercises, tests = []) {
   const list = exercises
     .filter((e) => best[e.id])
     .map((e) => ({ id: e.id, name: e.name, icon: e.icon ?? 'star', type: e.type, perSide: e.perSide, ...best[e.id] }));
-  return { list, best, totalReps, longest, streak: s.current, bestStreak: s.best, total: workouts.filter((w) => !w.recovery).length };
+  const totals = exercises
+    .filter((e) => sum[e.id]?.total)
+    .map((e) => ({ id: e.id, name: e.name, icon: e.icon ?? 'star', type: e.type, ...sum[e.id] }))
+    .sort((a, b) => (a.type === b.type ? b.total - a.total : a.type === 'reps' ? -1 : 1));
+  return { list, best, totals, totalReps, longest, streak: s.current, bestStreak: s.best, total: workouts.filter((w) => !w.recovery).length };
 }
 
 // Новые рекорды в только что законченной тренировке
