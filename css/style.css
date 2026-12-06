@@ -513,6 +513,13 @@ a.plan-row:active, .lib-row:active { background: rgba(255, 255, 255, .06); }
 .plan-row b, .lib-row b, .res-row b { display: block; font-size: 16px; }
 .plan-row small, .lib-row small, .res-row small { display: block; color: var(--muted); font-size: 13px; }
 .plan-row.warm { opacity: .8; }
+.plan-row.focus .plan-ic { box-shadow: 0 0 0 2px rgba(216, 180, 254, .55), 0 6px 18px -8px rgba(168, 85, 247, .9); }
+.checkin .label { margin: 14px 0 8px; }
+.checkin .label:first-child { margin-top: 0; }
+.checkin .choice { min-height: 46px; padding: 8px 10px; font-size: 16px; }
+.checkin .choices.feel { display: grid; grid-template-columns: repeat(4, 1fr); }
+.checkin .choice.face { padding: 10px 4px; }
+.checkin .choice.face .ic { width: 30px; height: 30px; }
 .plan-ic {
   flex: none; width: 46px; height: 46px; border-radius: 15px;
   display: grid; place-items: center;

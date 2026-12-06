@@ -6,7 +6,6 @@
 //     fails: сколько раз подряд не выполнены, lastDone: дата последнего раза }
 import { db, today } from './db.js';
 import { LIBRARY } from './exercises.js';
-import { dateKey } from './activity.js';
 
 const DAY = 864e5;
 const round5 = (x, min) => Math.max(min, Math.round(x / 5) * 5);
@@ -70,58 +69,116 @@ export function applyControlTest(progress, r) {
 }
 
 // ===== Какую тренировку дать сегодня =====
-const SETTINGS = {
-  beginner:     { count: 4, sets: 2 },
-  intermediate: { count: 5, sets: 3 },
-  advanced:     { count: 6, sets: 3 },
+// Каждый день всё тело, но с акцентом по кругу: руки → ноги → пресс и спина.
+// Акцентная часть идёт первой и получает больше подходов и упражнений.
+// Длина тренировки подбирается под выбранное время (20 / 40 / 60 минут).
+export const FOCUS = {
+  arms: { name: 'Arms', groups: ['push'] },
+  legs: { name: 'Legs', groups: ['legs'] },
+  core: { name: 'Core & back', groups: ['core', 'back'] },
 };
-const REST = { lose: 30, keep: 45, gain: 60 }; // отдых между подходами, сек
+const FOCUS_ORDER = ['arms', 'legs', 'core'];
+// Что болит → какие группы упражнений беречь
+export const SORE = { arms: ['push'], legs: ['legs'], core: ['core'], back: ['back'] };
+export const FEEL = ['great', 'ok', 'tired', 'sore'];
+export const MINUTES = [20, 40, 60];
 
-function slotsFor(level, goal, flip) {
-  const base = {
-    beginner:     ['push', 'legs', 'core', flip ? 'back' : 'cardio'],
-    intermediate: ['push', 'legs', 'core', 'back', 'cardio'],
-    advanced:     ['push', 'legs', 'core', 'back', 'cardio', flip ? 'legs' : 'core'],
-  }[level ?? 'beginner'];
-  // Для набора мышц вместо кардио — ещё одно силовое
-  return goal === 'gain' ? base.map((g) => (g === 'cardio' ? (flip ? 'legs' : 'push') : g)) : base;
+const BASE_SETS = { beginner: 3, intermediate: 3, advanced: 4 };
+const REST = { lose: 30, keep: 45, gain: 60 }; // отдых между подходами, сек
+const GROUP_ORDER = ['push', 'legs', 'core', 'back', 'cardio'];
+
+// Какой акцент сегодня: следующий после прошлой тренировки (пропуская то, что болит)
+// Выбор перед тренировкой: время запоминается насовсем, самочувствие и акцент — только на сегодня
+export async function getCheckin() {
+  const c = (await db.get('checkin')) ?? {};
+  const fresh = c.date === today();
+  return { minutes: c.minutes ?? 40, feel: fresh ? c.feel : 'ok', sore: fresh ? c.sore ?? [] : [], focus: fresh ? c.focus : undefined };
+}
+export const saveCheckin = (c) => db.set('checkin', { ...c, date: today() });
+
+export function nextFocus(workouts, soreGroups = []) {
+  const last = [...workouts].filter((w) => w.focus).sort((a, b) => (a.startedAt ?? 0) - (b.startedAt ?? 0)).at(-1);
+  let i = last ? FOCUS_ORDER.indexOf(last.focus) + 1 : 0;
+  for (let k = 0; k < FOCUS_ORDER.length; k++) {
+    const f = FOCUS_ORDER[(i + k) % FOCUS_ORDER.length];
+    if (!FOCUS[f].groups.every((g) => soreGroups.includes(g))) return f;
+  }
+  return FOCUS_ORDER[i % FOCUS_ORDER.length];
 }
 
-export function buildPlan(profile, progress, exercises, workouts) {
-  const s = SETTINGS[profile.level ?? 'beginner'];
-  // Лёгкий день, если вчера тоже тренировались — мышцам нужно восстановиться
-  const yesterday = dateKey(new Date(Date.now() - DAY));
-  const light = workouts.some((w) => w.date === yesterday);
-  const sets = light ? Math.max(1, s.sets - 1) : s.sets;
+// opts: { minutes, feel, sore: ['arms', 'legs', …], focus }
+export function buildPlan(profile, progress, exercises, workouts, opts = {}) {
+  const minutes = MINUTES.includes(opts.minutes) ? opts.minutes : 40;
+  const feel = FEEL.includes(opts.feel) ? opts.feel : 'ok';
+  const soreGroups = feel === 'sore' ? GROUP_ORDER : (opts.sore ?? []).flatMap((k) => SORE[k] ?? []);
+  const focus = FOCUS[opts.focus] ? opts.focus : nextFocus(workouts, soreGroups);
+  const focusGroups = FOCUS[focus].groups;
 
-  const used = new Set();
-  const items = [];
-  for (const group of slotsFor(profile.level, profile.goal, workouts.length % 2 === 1)) {
-    // В группе берём то, что делали давнее всего (новые — в первую очередь)
-    const pool = exercises
-      .filter((e) => e.group === group && !used.has(e.id))
-      .sort((a, b) => (progress[a.id]?.lastDone ?? '').localeCompare(progress[b.id]?.lastDone ?? ''));
-    const ex = pool[0];
-    if (!ex) continue;
-    used.add(ex.id);
+  let base = BASE_SETS[profile.level ?? 'beginner'] ?? 3;
+  if (feel === 'tired' || feel === 'sore') base -= 1;
+  const rest = (REST[profile.goal] ?? 45) + (feel === 'tired' || feel === 'sore' ? 15 : 0);
+  const budget = minutes * 60;
+  const limits = {
+    sets: (g) => soreGroups.includes(g) ? 2 : focusGroups.includes(g) ? (feel === 'great' ? 6 : 5) : 4,
+    count: (g) => soreGroups.includes(g) ? 1 : focusGroups.includes(g) ? 4 : 2,
+  };
+
+  const make = (ex, sets) => {
     const p = progress[ex.id] ?? { target: ex.type === 'time' ? 20 : 8, variant: 'normal' };
-    items.push({
-      id: ex.id, name: ex.name, icon: ex.icon ?? 'star', type: ex.type, perSide: !!ex.perSide,
+    return {
+      id: ex.id, name: ex.name, icon: ex.icon ?? 'star', type: ex.type, perSide: !!ex.perSide, group: ex.group,
       variant: p.variant, variantName: ex.variants?.[p.variant] ?? '',
       target: p.target, sets,
-    });
+    };
+  };
+  const setsFor = (g) => Math.max(1, Math.min(limits.sets(g), soreGroups.includes(g) ? 2 : base + (focusGroups.includes(g) ? 1 : 0)));
+  // В группе сначала то, что делали давнее всего (новые — в первую очередь)
+  const pools = {};
+  for (const g of GROUP_ORDER) {
+    pools[g] = exercises.filter((e) => e.group === g)
+      .sort((a, b) => (progress[a.id]?.lastDone ?? '').localeCompare(progress[b.id]?.lastDone ?? ''));
   }
-  const rest = REST[profile.goal] ?? 45;
-  return { light, rest, items, minutes: estimateMinutes(items, rest) };
+  const order = [...focusGroups, ...GROUP_ORDER.filter((g) => !focusGroups.includes(g))];
+  const items = [];
+  const time = () => estimateMinutes(items, rest, true);
+  const fits = (it) => { items.push(it); const ok = time() <= budget; if (!ok) items.pop(); return ok; };
+
+  // Круг 1: по одному упражнению из каждой группы, акцент первым
+  for (const g of order) if (pools[g].length) fits(make(pools[g].shift(), setsFor(g)));
+  // Дальше добавляем упражнения: акцент чаще остальных
+  let added = true;
+  while (added) {
+    added = false;
+    for (const g of [...focusGroups, ...focusGroups, ...order]) {
+      const n = items.filter((it) => it.group === g).length;
+      if (!pools[g].length || n >= limits.count(g)) continue;
+      if (fits(make(pools[g][0], setsFor(g)))) { pools[g].shift(); added = true; }
+    }
+  }
+  // Время ещё осталось — добавляем подходы (сначала акцентным упражнениям)
+  added = true;
+  while (added) {
+    added = false;
+    for (const it of [...items].sort((a, b) => focusGroups.includes(b.group) - focusGroups.includes(a.group))) {
+      if (it.sets >= limits.sets(it.group)) continue;
+      it.sets++;
+      if (time() <= budget) added = true; else it.sets--;
+    }
+  }
+  // Порядок: акцент → остальные → кардио в конце
+  const rank = (g) => focusGroups.includes(g) ? 0 : g === 'cardio' ? 2 : 1;
+  items.sort((a, b) => rank(a.group) - rank(b.group));
+  return { focus, feel, minutesGoal: minutes, rest, items, minutes: estimateMinutes(items, rest) };
 }
 
-export function estimateMinutes(items, rest) {
+// Примерная длина тренировки: разминка + работа + отдых между подходами и упражнениями
+export function estimateMinutes(items, rest, inSeconds = false) {
   let sec = 150; // разминка
   for (const it of items) {
     const one = (it.type === 'time' ? it.target : it.target * 3) * (it.perSide ? 2 : 1);
-    sec += it.sets * one + it.sets * rest;
+    sec += it.sets * one + it.sets * rest + 15;
   }
-  return Math.max(5, Math.round(sec / 60));
+  return inSeconds ? sec : Math.max(5, Math.round(sec / 60));
 }
 
 // ===== После тренировки: интенсивность и новые нагрузки =====

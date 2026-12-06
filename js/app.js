@@ -5,7 +5,7 @@ import { nutritionScreen } from './nutrition.js';
 import { byDay, streaks, activityHtml, bindActivity, demoWorkouts, dateKey } from './activity.js';
 import { view, tabbar, esc, plural, toast, countUp, stagger, fullscreen, icon, mascot } from './ui.js';
 import { workoutHome, testScreen, exerciseScreen, addExerciseScreen, stopTimers } from './workout.js';
-import { getProgress, getTests, allExercises, buildPlan } from './program.js';
+import { getProgress, getTests, allExercises, buildPlan, getCheckin, FOCUS } from './program.js';
 import { progressScreen, releasePhotos, compressImage } from './progress.js';
 import * as rem from './reminders.js';
 import { saveBackup, restoreBackup, backupDue } from './backup.js';
@@ -225,10 +225,10 @@ const screens = {
     if (current) cta = { title: 'Resume workout', sub: 'you stopped halfway' };
     else if (needTest) cta = { title: 'Take the starting test', sub: '5 minutes to set your load' };
     else {
-      const plan = buildPlan(p, progress, await allExercises(), DEMO ? [] : await db.all('workouts'));
+      const plan = buildPlan(p, progress, await allExercises(), DEMO ? [] : await db.all('workouts'), await getCheckin());
       cta = {
         title: s.doneToday ? 'Train again' : 'Train now',
-        sub: `${plan.items.length} exercises · ~${plan.minutes} min${plan.light ? ' · easy day' : ''}`,
+        sub: `${FOCUS[plan.focus].name} focus · ${plan.items.length} exercises · ~${plan.minutes} min`,
       };
     }
     // Контрольный тест раз в 3 недели (или после 8 тренировок, если стартовый пропущен)

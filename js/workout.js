@@ -4,6 +4,7 @@ import { GROUPS, WARMUP, WARMUP_SECONDS, TEST, LIBRARY } from './exercises.js';
 import {
   allExercises, getProgress, getTests, buildPlan, initialTargets, guessResults,
   applyControlTest, applyResults, completionOf, intensityOf,
+  getCheckin, saveCheckin, FOCUS, MINUTES, SORE,
 } from './program.js';
 import {
   view, esc, plural, amount, unit, toast, stagger, fullscreen, ringHtml, setRing, stepperHtml,
@@ -67,27 +68,29 @@ export async function workoutHome(profile) {
   }
 
   const workouts = await db.all('workouts');
-  const plan = buildPlan(profile, progress, exercises, workouts);
   const doneToday = workouts.some((w) => w.date === today());
-  const sets = plan.items[0]?.sets ?? 0;
+  const check = await getCheckin();
+  const FEELS = [['great', 'Great', 'voltage'], ['ok', 'Okay', 'smile'], ['tired', 'Tired', 'relieved'], ['sore', 'Sore all over', 'hot']];
+  const PARTS = [['arms', 'Arms'], ['legs', 'Legs'], ['core', 'Core'], ['back', 'Back']];
+  let plan;
 
   view.innerHTML = `
     <div class="page-head">
-      <div><h1>Workout</h1>
-        <p class="subtitle">${plan.items.length} exercises · ${sets} ${plural(sets, 'set')} · ~${plan.minutes} min</p></div>
+      <div><h1>Workout</h1><p class="subtitle" id="plan-sub"></p></div>
       ${mascot('workout', 'idle', 'm-sm')}
     </div>
-    ${plan.light ? `<div class="note glass">${icon('moon')}<span><b>Easy day</b> · fewer sets after yesterday</span></div>` : ''}
     ${doneToday ? `<div class="note glass">${icon('check')}<span><b>Done today</b> · one more is a bonus</span></div>` : ''}
-    <section class="card glass plan">
-      <div class="plan-row warm"><span class="plan-ic">${icon('fire')}</span>
-        <div><b>Warm-up</b><small>${WARMUP.length} moves × ${WARMUP_SECONDS} sec</small></div></div>
-      ${plan.items.map((it) => `
-        <a class="plan-row" href="#ex/${it.id}"><span class="plan-ic">${icon(icOf(it))}</span>
-          <div><b>${esc(it.name)}</b><small>${esc(it.variantName)}</small></div>
-          <span class="plan-amount num">${it.sets}×${it.target}<small>${unit(it.type)}${it.perSide ? '/side' : ''}</small></span>
-        </a>`).join('')}
+    <section class="card glass checkin">
+      <p class="label">Time</p>
+      <div class="choices" id="ci-min">${MINUTES.map((m) => `<button class="choice" data-v="${m}">${m}<small>min</small></button>`).join('')}</div>
+      <p class="label">How do you feel?</p>
+      <div class="choices feel" id="ci-feel">${FEELS.map(([k, t, ic]) => `<button class="choice face" data-v="${k}">${icon(ic)}<small>${t}</small></button>`).join('')}</div>
+      <p class="label">What hurts?</p>
+      <div class="choices" id="ci-sore">${PARTS.map(([k, t]) => `<button class="choice" data-v="${k}">${t}</button>`).join('')}</div>
+      <p class="label">Focus</p>
+      <div class="choices" id="ci-focus">${Object.entries(FOCUS).map(([k, f]) => `<button class="choice" data-v="${k}">${f.name}</button>`).join('')}</div>
     </section>
+    <section class="card glass plan" id="plan"></section>
     <button class="btn big shine" id="go">Start workout</button>
 
     <h2>All exercises</h2>
@@ -98,10 +101,45 @@ export async function workoutHome(profile) {
     </div>`;
   stagger();
 
+  const render = () => {
+    plan = buildPlan(profile, progress, exercises, workouts, check);
+    const mark = (id, on) => view.querySelectorAll(`#${id} .choice`).forEach((b) => b.classList.toggle('selected', on(b.dataset.v)));
+    mark('ci-min', (v) => Number(v) === plan.minutesGoal);
+    mark('ci-feel', (v) => v === plan.feel);
+    mark('ci-sore', (v) => check.sore.includes(v));
+    mark('ci-focus', (v) => v === plan.focus);
+    const sets = plan.items.reduce((n, it) => n + it.sets, 0);
+    view.querySelector('#plan-sub').textContent = `${FOCUS[plan.focus].name} focus · ${plan.items.length} exercises · ${sets} sets · ~${plan.minutes} min`;
+    view.querySelector('#plan').innerHTML = `
+      <div class="plan-row warm"><span class="plan-ic">${icon('fire')}</span>
+        <div><b>Warm-up</b><small>${WARMUP.length} moves × ${WARMUP_SECONDS} sec</small></div></div>
+      ${plan.items.map((it) => `
+        <a class="plan-row${FOCUS[plan.focus].groups.includes(it.group) ? ' focus' : ''}" href="#ex/${it.id}"><span class="plan-ic">${icon(icOf(it))}</span>
+          <div><b>${esc(it.name)}</b><small>${esc(it.variantName)}</small></div>
+          <span class="plan-amount num">${it.sets}×${it.target}<small>${unit(it.type)}${it.perSide ? '/side' : ''}</small></span>
+        </a>`).join('')}`;
+  };
+  const pick = (id, fn) => view.querySelector(`#${id}`).onclick = (e) => {
+    const b = e.target.closest('.choice');
+    if (!b) return;
+    fn(b.dataset.v);
+    saveCheckin(check);
+    render();
+  };
+  pick('ci-min', (v) => { check.minutes = Number(v); });
+  pick('ci-feel', (v) => { check.feel = v; });
+  pick('ci-sore', (v) => {
+    check.sore = check.sore.includes(v) ? check.sore.filter((x) => x !== v) : [...check.sore, v];
+    // Если болит то, на что был акцент, — акцент выберется заново
+    if (check.focus && FOCUS[check.focus].groups.every((g) => check.sore.flatMap((k) => SORE[k]).includes(g))) check.focus = undefined;
+  });
+  pick('ci-focus', (v) => { check.focus = v; });
+  render();
+
   view.querySelector('#go').onclick = async () => {
     unlockAudio();
     const state = {
-      startedAt: Date.now(), light: plan.light, rest: plan.rest,
+      startedAt: Date.now(), rest: plan.rest, focus: plan.focus, feel: plan.feel, minutesGoal: plan.minutesGoal,
       items: plan.items.map((it) => ({ ...it, done: [] })),
       phase: 'warmup', warm: 0, ex: 0, set: 0,
     };
@@ -392,7 +430,8 @@ async function finishStep(s) {
     const changes = applyResults(progress, s.items, effort);
     await db.set('progress', progress);
     await db.put('workouts', {
-      date: today(), startedAt: s.startedAt, finishedAt: Date.now(), light: s.light,
+      date: today(), startedAt: s.startedAt, finishedAt: Date.now(),
+      focus: s.focus, feel: s.feel, minutesGoal: s.minutesGoal,
       items: s.items.map(({ id, name, type, perSide, variant, target, sets, done }) => ({ id, name, type, perSide, variant, target, sets, done })),
       completion, effort, intensity: intensityOf(completion, effort),
     });
