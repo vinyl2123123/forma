@@ -7,9 +7,10 @@
 //   weights    — вес по датам (ключ — дата «ГГГГ-ММ-ДД»)
 //   photos     — фото прогресса (этап 3)
 //   exercises  — свои упражнения пользователя (этап 2)
+//   meals      — съеденная еда: калории, белки, жиры, углеводы, фото (версия 2)
 
 const DB_NAME = 'forma';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 let dbPromise = null;
 
@@ -30,6 +31,10 @@ function open() {
         s.createIndex('date', 'date');
       }
       if (!db.objectStoreNames.contains('exercises')) db.createObjectStore('exercises', { keyPath: 'id' });
+      if (!db.objectStoreNames.contains('meals')) {
+        const s = db.createObjectStore('meals', { keyPath: 'id', autoIncrement: true });
+        s.createIndex('date', 'date');
+      }
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);

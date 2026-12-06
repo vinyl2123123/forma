@@ -808,3 +808,27 @@ a.plan-row:active, .lib-row:active { background: rgba(255, 255, 255, .06); }
 .remind h1 { margin: 6px 0 0; }
 .remind .subtitle { margin: 0 0 14px; }
 .remind .btn { margin: 0; }
+
+/* ===== Еда (версия 2) ===== */
+.fd-today .kcal b { font-size: 46px; }
+.fd-bar { display: block; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, .08); overflow: hidden; margin-top: 6px; }
+.fd-bar.big { height: 12px; margin: 12px 0 16px; }
+.fd-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--grad); transition: width .6s var(--ease); }
+.fd-bar > i.ok { background: linear-gradient(90deg, #10b981, #6ee7c8); }
+.fd-bar > i.over { background: linear-gradient(90deg, #f472d0, #fb7185); }
+.fd-bar > i.under { background: linear-gradient(90deg, #6232c0, #9d5ff7); }
+.fd-macs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.fd-mac > span { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.fd-mac .dot { width: 9px; height: 9px; border-radius: 3px; }
+.fd-mac b { display: block; font-size: 20px; font-weight: 800; margin-top: 2px; }
+.fd-mac b small { font-size: 12px; color: var(--muted); font-weight: 600; }
+.fd-v { font-size: 13px; font-weight: 700; }
+.fd-v.ok { color: #6ee7c8; } .fd-v.over { color: #fb7185; } .fd-v.under { color: var(--violet-300); }
+.fd-form { margin-top: 12px; }
+.fd-form > * + * { margin-top: 10px; }
+.fd-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.fd-nums input { padding-left: 10px; padding-right: 6px; }
+.fd-list { margin-top: 12px; }
+.fd-img { width: 46px; height: 46px; border-radius: 15px; object-fit: cover; flex: none; }
+.fd-meal .icon-btn { flex: none; margin-left: 4px; }
+.fd-hist .lib-row > div small { margin-bottom: 0; }

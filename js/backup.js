@@ -1,7 +1,7 @@
 // Этап 5. Резервная копия: все данные и фото в один файл .json и обратно.
 import { db, today } from './db.js';
 
-const STORES = ['workouts', 'weights', 'photos', 'exercises'];
+const STORES = ['workouts', 'weights', 'photos', 'exercises', 'meals'];
 const NOT_SAVED = ['current']; // недоделанная тренировка — не нужна в копии
 
 const toDataUrl = (blob) => new Promise((resolve, reject) => {
