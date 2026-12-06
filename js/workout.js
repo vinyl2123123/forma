@@ -1,6 +1,6 @@
 // Экраны вкладки «Тренировка»: план, сама тренировка, тест, список упражнений.
 import { db, today } from './db.js';
-import { GROUPS, WARMUP, WARMUP_SECONDS, TEST, LIBRARY, STRETCH, STRETCH_SECONDS, RECOVERY_PER_WEEK } from './exercises.js';
+import { GROUPS, WARMUP, WARMUP_SECONDS, TEST, LIBRARY, STRETCH, STRETCH_SECONDS, RECOVERY_PER_WEEK, MORNING } from './exercises.js';
 import {
   allExercises, getProgress, getTests, buildPlan, initialTargets, guessResults,
   applyControlTest, applyResults, completionOf, intensityOf,
@@ -191,14 +191,15 @@ async function runWorkout(s) {
   stopTimers();
   fullscreen(true);
   keepAwake(true);
-  const step = { warmup: warmupStep, set: setStep, rest: restStep, finish: s.recovery ? finishRecovery : finishStep }[s.phase];
+  const step = { warmup: warmupStep, set: setStep, rest: restStep, finish: s.morning ? finishMorning : s.recovery ? finishRecovery : finishStep }[s.phase];
   await step(s);
 }
 
 // Верхняя строка: крестик и прогресс всей тренировки
 function topbar(s, label) {
-  const total = s.recovery ? STRETCH.length : s.items.reduce((n, it) => n + it.sets, 0);
-  const done = s.recovery ? s.warm : s.items.reduce((n, it) => n + it.done.length, 0);
+  const short = s.recovery || s.morning;
+  const total = short ? (s.morning ? MORNING : STRETCH).length : s.items.reduce((n, it) => n + it.sets, 0);
+  const done = short ? s.warm : s.items.reduce((n, it) => n + it.done.length, 0);
   return `
     <div class="wtop">
       <button class="icon-btn glass" id="quit" aria-label="End workout">✕</button>
@@ -221,20 +222,26 @@ function bindTop(s) {
     if (!confirm(msg)) return;
     stopTimers();
     if (any) { s.phase = 'finish'; await saveCurrent(s); runWorkout(s); }
+    else if (s.morning) {
+      await clearCurrent(); keepAwake(false);
+      if (location.hash === '#morning') window.dispatchEvent(new HashChangeEvent('hashchange'));
+      else location.hash = '#morning';
+    }
     else { await clearCurrent(); keepAwake(false); location.hash = '#workout'; workoutHome(await db.get('profile')); }
   };
 }
 
 // ----- Разминка -----
 async function warmupStep(s) {
-  const LIST = s.recovery ? STRETCH : WARMUP;
-  const SECS = s.recovery ? STRETCH_SECONDS : WARMUP_SECONDS;
+  const short = s.recovery || s.morning;
+  const LIST = s.morning ? MORNING : s.recovery ? STRETCH : WARMUP;
   const w = LIST[s.warm];
-  const nextName = s.warm + 1 < LIST.length ? LIST[s.warm + 1].name : s.recovery ? 'done' : 'main workout';
+  const SECS = w.sec ?? (s.recovery ? STRETCH_SECONDS : WARMUP_SECONDS);
+  const nextName = s.warm + 1 < LIST.length ? LIST[s.warm + 1].name : short ? 'done' : 'main workout';
   view.innerHTML = `
-    ${topbar(s, `${s.recovery ? 'Stretch' : 'Warm-up'} · ${s.warm + 1} of ${LIST.length}`)}
+    ${topbar(s, `${s.morning ? 'Morning' : s.recovery ? 'Stretch' : 'Warm-up'} · ${s.warm + 1} of ${LIST.length}`)}
     <div class="wbody">
-      ${s.recovery ? `<div class="w-head center-head"><span class="w-ic glass">${icon(w.icon)}</span></div>` : mascot('warmup', 'happy', 'm-md')}
+      ${short ? `<div class="w-head center-head"><span class="w-ic glass">${icon(w.icon)}</span></div>` : mascot('warmup', 'happy', 'm-md')}
       <h1 class="w-title center">${w.name}</h1>
       ${w.tip ? `<p class="hint center">${esc(w.tip)}</p>` : ''}
       ${ringHtml(`<b class="num ring-big" id="sec">${SECS}</b><small id="side">${w.sides ? 'side 1' : 'seconds'}</small>`)}
@@ -242,12 +249,12 @@ async function warmupStep(s) {
     </div>
     <div class="wfoot">
       <button class="btn" id="next">Next</button>
-      ${s.recovery ? '' : '<button class="btn secondary" id="skip">Skip warm-up</button>'}
+      ${short ? '' : '<button class="btn secondary" id="skip">Skip warm-up</button>'}
     </div>`;
   bindTop(s);
   const go = async (skipAll) => {
     stopTimers();
-    if (s.recovery && s.warm + 1 >= LIST.length) { s.warm++; s.phase = 'finish'; }
+    if (short && s.warm + 1 >= LIST.length) { s.warm++; s.phase = 'finish'; }
     else if (skipAll || s.warm + 1 >= LIST.length) { s.phase = 'set'; s.ex = 0; s.set = 0; }
     else s.warm++;
     await saveCurrent(s);
@@ -404,6 +411,24 @@ async function restStep(s) {
     await saveCurrent(s);
     run(Math.round((s.restEnd - Date.now()) / 1000));
   };
+}
+
+// ----- Утренняя зарядка: запуск с экрана «Good morning» и конец -----
+export async function startMorning() {
+  unlockAudio();
+  const state = { startedAt: Date.now(), morning: true, items: [], phase: 'warmup', warm: 0 };
+  await saveCurrent(state);
+  runWorkout(state);
+}
+async function finishMorning() {
+  await db.set('mWarm', today());
+  await clearCurrent();
+  keepAwake(false);
+  confetti();
+  toast('Morning warm-up done ✓');
+  // Зарядку запускают с экрана #morning, поэтому адрес не меняется — перерисовываем вручную
+  if (location.hash === '#morning') window.dispatchEvent(new HashChangeEvent('hashchange'));
+  else location.hash = '#morning';
 }
 
 // ----- Итог дня восстановления -----

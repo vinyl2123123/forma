@@ -4,7 +4,8 @@ import { db, askPersistentStorage, today } from './db.js';
 import { nutritionScreen } from './nutrition.js';
 import { byDay, streaks, activityHtml, bindActivity, demoWorkouts, dateKey, recoveryDays } from './activity.js';
 import { view, tabbar, esc, plural, toast, countUp, stagger, fullscreen, icon, mascot } from './ui.js';
-import { workoutHome, testScreen, exerciseScreen, addExerciseScreen, stopTimers } from './workout.js';
+import { workoutHome, testScreen, exerciseScreen, addExerciseScreen, stopTimers, startMorning } from './workout.js';
+import { MORNING } from './exercises.js';
 import { getProgress, getTests, allExercises, buildPlan, getCheckin, FOCUS } from './program.js';
 import { progressScreen, releasePhotos, compressImage } from './progress.js';
 import * as rem from './reminders.js';
@@ -329,10 +330,17 @@ const screens = {
   async morning(p) {
     const m = await rem.morningState();
     const done = m.weight != null && m.photos > 0;
+    const warmed = (await db.get('mWarm')) === today();
+    const warmMin = Math.round(MORNING.reduce((n, x) => n + x.sec, 0) / 60);
     view.innerHTML = `
       <div class="wbody remind morning">
         ${mascot(done ? 'celebrate' : 'selfie', 'happy', 'm-xl')}
         <h1 class="center">${done ? 'All set for today' : 'Good morning'}</h1>
+        <section class="card glass mo-card">
+          <div class="mo-row"><span class="plan-ic">${icon('fire')}</span><b>Warm-up · ${warmMin} min</b>
+            ${warmed ? '<span class="mo-ok">done ✓</span>' : ''}</div>
+          <button class="btn ${warmed ? 'secondary' : 'shine'}" id="mo-warm">${warmed ? 'Again' : 'Start warm-up'}</button>
+        </section>
         <section class="card glass mo-card">
           <div class="mo-row"><span class="plan-ic">${icon('scale')}</span><b>Weight</b>
             ${m.weight != null ? `<span class="mo-ok num">${Math.round(m.weight * 10) / 10} kg ✓</span>` : ''}</div>
@@ -355,6 +363,7 @@ const screens = {
       </div>`;
     stagger(view.querySelector('.wbody'));
     const again = () => screens.morning(p);
+    view.querySelector('#mo-warm').onclick = () => startMorning();
     view.querySelector('#mo-save').onclick = async () => {
       const v = Number(String(view.querySelector('#mo-w').value).replace(',', '.'));
       if (!(v >= 25 && v <= 300)) { toast('Enter your weight in kg'); return; }

@@ -165,6 +165,17 @@ export const STRETCH = [
   { name: 'Deep breathing', icon: 'relieved', tip: 'Lie on your back, slow breath in for 4, out for 6.' },
 ];
 export const STRETCH_SECONDS = 45;
+
+// Утренняя зарядка (~3 минуты): разбудить тело, без нагрузки до отказа
+export const MORNING = [
+  { name: 'Jumping jacks', icon: 'star', tip: 'Easy pace, wake up.', sec: 30 },
+  { name: '10 squats', icon: 'leg', tip: 'Slow and deep, heels on the floor.', sec: 30 },
+  { name: 'Arm circles', icon: 'arrows', tip: 'Big circles, forward then back.', sec: 20 },
+  { name: '5 push-ups', icon: 'biceps', tip: 'On knees is fine. Then rest till the timer ends.', sec: 30 },
+  { name: 'Torso twists', icon: 'cyclone', tip: 'Feet planted, turn left and right.', sec: 20 },
+  { name: 'High knees', icon: 'walking', tip: 'March or run in place, knees up.', sec: 30 },
+  { name: 'Reach up and breathe', icon: 'relieved', tip: 'Arms up, deep breath in, slowly out.', sec: 20 },
+];
 export const RECOVERY_PER_WEEK = 2;
 
 // Упражнения стартового теста
