@@ -1,6 +1,6 @@
 // Экраны вкладки «Тренировка»: план, сама тренировка, тест, список упражнений.
 import { db, today } from './db.js';
-import { GROUPS, WARMUP, WARMUP_SECONDS, TEST, LIBRARY, STRETCH, STRETCH_SECONDS, RECOVERY_PER_WEEK, MORNING } from './exercises.js';
+import { GROUPS, WARMUP, WARMUP_SECONDS, TEST, LIBRARY, STRETCH, STRETCH_SECONDS, RECOVERY_PER_WEEK, MORNING, howtoCount } from './exercises.js';
 import {
   allExercises, getProgress, getTests, buildPlan, initialTargets, guessResults,
   applyControlTest, applyResults, completionOf, intensityOf,
@@ -24,11 +24,48 @@ const clearCurrent = () => db.set('current', null);
 
 const icOf = (x) => x?.icon ?? 'star';
 
-const techHtml = (ex) => ex?.tech?.length ? `
+// Картинки «как делать»: 1–3 кадра, сами листаются; нет файла — блок исчезает
+const STEP_NAMES = { 1: ['The pose'], 2: ['Start', 'End'], 3: ['Start', 'Middle', 'End'] };
+const howtoHtml = (ex) => {
+  const n = howtoCount(ex?.id);
+  if (!n) return '';
+  const names = STEP_NAMES[n];
+  return `
+  <figure class="howto glass" data-n="${n}">
+    <div class="ht-stage">${names.map((_, i) => `<img src="assets/howto/${ex.id}-${i + 1}.png" alt="${esc(ex.name)}, ${names[i].toLowerCase()}"
+      class="${i ? '' : 'on'}" decoding="async" onerror="this.closest('.howto')?.remove()">`).join('')}</div>
+    ${n > 1 ? `<figcaption class="ht-steps">${names.map((s, i) =>
+      `<button type="button" class="${i ? '' : 'on'}" data-i="${i}">${s}</button>`).join('')}</figcaption>` : ''}
+  </figure>`;
+};
+
+// Листаем кадры по кругу; нажатие на подпись останавливает на нужном кадре
+let howtoTimer = null;
+function bindHowto(root = view) {
+  clearInterval(howtoTimer);
+  const fig = root.querySelector('.howto');
+  if (!fig || fig.dataset.n === '1') return;
+  const imgs = [...fig.querySelectorAll('img')];
+  const btns = [...fig.querySelectorAll('.ht-steps button')];
+  let i = 0;
+  const show = (k) => {
+    i = k;
+    imgs.forEach((im, j) => im.classList.toggle('on', j === k));
+    btns.forEach((b, j) => b.classList.toggle('on', j === k));
+  };
+  btns.forEach((b) => (b.onclick = () => { clearInterval(howtoTimer); show(+b.dataset.i); }));
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  howtoTimer = setInterval(() => {
+    if (!fig.isConnected) return clearInterval(howtoTimer);
+    show((i + 1) % imgs.length);
+  }, 1400);
+}
+
+const techHtml = (ex) => howtoHtml(ex) + (ex?.tech?.length ? `
   <details class="tech glass">
     <summary>How to do it right</summary>
     <ol>${ex.tech.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
-  </details>` : '';
+  </details>` : '');
 
 const findEx = async (id) => (await allExercises()).find((e) => e.id === id);
 
@@ -312,6 +349,7 @@ async function setStep(s) {
            <button class="btn secondary" id="fewer">I did fewer</button>`}
     </div>`;
   bindTop(s);
+  bindHowto();
   const ring = view.querySelector('#timer-ring');
   if (isTime) setRing(ring, 1); else ring.classList.add('full');
 
@@ -589,6 +627,7 @@ export async function testScreen(profile, kind) {
       <div class="wfoot" id="foot">
         ${isTime ? '<button class="btn big" id="start">▶ Start</button>' : '<button class="btn big" id="next">Save result</button>'}
       </div>`;
+    bindHowto();
     view.querySelector('#quit').onclick = () => { if (confirm('Stop the test? Results won’t be saved.')) leave(); };
     let knees = false;
     view.querySelector('#variant')?.addEventListener('click', (ev) => {
@@ -694,6 +733,7 @@ export async function exerciseScreen(profile, id) {
     <a class="back" href="#workout">‹ Workout</a>
     <div class="w-head"><span class="w-ic glass">${icon(icOf(ex))}</span>
       <div><h1 class="w-title">${esc(ex.name)}</h1><span class="chip">${GROUPS[ex.group]}</span></div></div>
+    ${howtoHtml(ex)}
     ${ex.tech?.length ? `<section class="card glass"><div class="card-title"><b>Technique</b></div>
       <ol class="tech-list">${ex.tech.map((t) => `<li>${esc(t)}</li>`).join('')}</ol></section>` : ''}
     ${ex.variants ? `<section class="card glass"><div class="card-title"><b>Version</b><span>you can switch</span></div>
@@ -710,6 +750,7 @@ export async function exerciseScreen(profile, id) {
       ${ex.custom ? '<button class="btn danger" id="del">Delete exercise</button>' : ''}
     </div>`;
   stagger();
+  bindHowto();
   const stepper = bindStepper(view.querySelector('#stepper'), { value: p.target, step: ex.type === 'time' ? 5 : 1, min: 1, max: 600 });
   view.querySelector('#variants')?.addEventListener('click', (e) => {
     const b = e.target.closest('.choice');
