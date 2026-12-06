@@ -3,7 +3,9 @@
 Дракончик тот же (голова, рога, глаза, чёрная чешуя), но **тело как у человека в полный рост**,
 спортивное и без одежды, чтобы было видно положение тела.
 
-На каждое упражнение **3 картинки**: начало, середина, конец. У выпадов, ягодичного моста, подъёмов на носки и скручиваний **2**: начало и конец. У планки и боковой планки **1**: как держать.
+На каждое упражнение **3 картинки**: начало, середина, конец. У выпадов, моста, носков, скручиваний, подъёмов ног, «супермена», «звёздочки» и «скалолаза» **2**: начало и конец. У бёрпи **3**. У планки и боковой планки **1**: как держать.
+
+В промптах нет названий упражнений, только описание позы: так нейросеть не путает упражнения.
 Ракурс один, самый понятный: почти везде сбоку, у боковой планки и «звёздочки» спереди.
 
 ## Как сделать
@@ -140,87 +142,67 @@ Use the attached athletic dragon as the exact character reference (same head, ho
 Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Crunch, END (top): from the previous pose, head and shoulder blades lifted off the floor toward the knees, lower back still pressed to the floor, feet stay flat, elbows wide, a fist-sized gap between chin and chest, not pulling the neck. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
 ```
 
-## 10. Leg raises — подъёмы ног
+## 10. Leg raises — подъёмы ног (2 картинки)
 
 ### `legraise-1.png` — начало
 ```
-Use the attached athletic dragon as the exact character reference (same head, horns, eyes, wings, tail, black scaly skin, human-proportioned athletic body, no clothes). Show correct exercise technique clearly. Leg raise, START: lying on the back, legs straight and together just above the floor, hands under the lower back. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
+Use the attached dragon as the exact character reference (same head, horns, eyes, wings, tail, black scaly skin, human-proportioned athletic body, no clothes). Draw it in exactly this pose: the body lies completely flat on its back on the floor, fully horizontal: head, shoulders, back and buttocks all touch the floor. Both legs are straight and together, stretched out along the floor, heels just a few centimetres above the floor. Arms lie straight along the body on the floor, palms down. The torso does NOT sit up and does NOT lean on the hands. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
 ```
 
-### `legraise-2.png` — середина
+### `legraise-2.png` — конец
 ```
-Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Leg raise, MIDDLE: straight legs raised to about 45 degrees. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
-```
-
-### `legraise-3.png` — конец
-```
-Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Leg raise, END (top): straight legs raised to 90 degrees, lower back pressed to the floor. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
+Use the attached images as the exact character reference: the dragon and its previous pose (same character, no clothes, same style, same camera angle, same scale, same position in the frame). Now draw it in exactly this pose: the body still lies completely flat on its back on the floor, fully horizontal: head, shoulders, back and buttocks stay on the floor, exactly like before. Only the legs move: both legs are straight and together and point straight up at the ceiling, at 90 degrees to the floor, so the body and legs form a letter L lying on its back. Arms lie along the body on the floor. The torso does NOT sit up and does NOT lean on the hands. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
 ```
 
-## 11. Superman — «супермен»
+## 11. Superman — «супермен» (2 картинки)
 
 ### `superman-1.png` — начало
 ```
-Use the attached athletic dragon as the exact character reference (same head, horns, eyes, wings, tail, black scaly skin, human-proportioned athletic body, no clothes). Show correct exercise technique clearly. Superman, START: lying face down, arms stretched straight forward, legs straight, relaxed. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
+Use the attached dragon as the exact character reference (same head, horns, eyes, wings, tail, black scaly skin, human-proportioned athletic body, no clothes). Draw it in exactly this pose: the body lies completely flat on its belly on the floor, face down, forehead almost on the floor. Arms are stretched straight forward past the head on the floor, legs straight and together on the floor. Everything is relaxed and touching the floor. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
 ```
 
-### `superman-2.png` — середина
+### `superman-2.png` — конец
 ```
-Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Superman, MIDDLE: arms, chest and legs lifting a little off the floor. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
-```
-
-### `superman-3.png` — конец
-```
-Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Superman, END (top): arms, chest and legs lifted as high as comfortable, looking down at the floor, like flying. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
+Use the attached images as the exact character reference: the dragon and its previous pose (same character, no clothes, same style, same camera angle, same scale, same position in the frame). Now draw it in exactly this pose: still lying on its belly in the same place, only the belly and hips touch the floor. The straight arms, the chest with the head, and the straight legs are all lifted a little off the floor at the same time, so the body curves like a shallow banana. Eyes look down at the floor, neck long. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
 ```
 
-## 12. Burpees — бёрпи
+## 12. Burpees — бёрпи (3 картинки)
 
 ### `burpee-1.png` — начало
 ```
-Use the attached athletic dragon as the exact character reference (same head, horns, eyes, wings, tail, black scaly skin, human-proportioned athletic body, no clothes). Show correct exercise technique clearly. Burpee, START: squatting down with both paws on the floor in front of the feet. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
+Use the attached dragon as the exact character reference (same head, horns, eyes, wings, tail, black scaly skin, human-proportioned athletic body, no clothes). Draw it in exactly this pose: a deep crouch: knees bent, buttocks low near the heels, both palms flat on the floor in front of the feet, arms straight, back fairly straight, looking at the floor. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
 ```
 
 ### `burpee-2.png` — середина
 ```
-Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Burpee, MIDDLE: feet jumped back into a high plank on straight arms, body straight. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
+Use the attached images as the exact character reference: the dragon and its previous pose (same character, no clothes, same style, same camera angle, same scale, same position in the frame). Now draw it in exactly this pose: the hands stay on the floor in the same place, but both feet are now far back: the body is in a straight line from head to heels, supported on straight arms and toes, hands under the shoulders, hips not sagging and not lifted. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
 ```
 
 ### `burpee-3.png` — конец
 ```
-Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Burpee, END: feet back under the body and jumping up in the air with arms raised overhead. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
+Use the attached images as the exact character reference: the dragon and its previous pose (same character, no clothes, same style, same camera angle, same scale, same position in the frame). Now draw it in exactly this pose: standing upright and jumping straight up: both feet are off the floor, body straight and vertical, both arms stretched straight up above the head. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
 ```
 
-## 13. Jumping jacks — прыжки «звёздочка»
+## 13. Jumping jacks — прыжки «звёздочка» (2 картинки)
 
 ### `jack-1.png` — начало
 ```
-Use the attached athletic dragon as the exact character reference (same head, horns, eyes, wings, tail, black scaly skin, human-proportioned athletic body, no clothes). Show correct exercise technique clearly. Jumping jack, START: standing tall, feet together, arms down along the body. One single figure, strict front view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
+Use the attached dragon as the exact character reference (same head, horns, eyes, wings, tail, black scaly skin, human-proportioned athletic body, no clothes). Draw it in exactly this pose: standing upright facing the viewer, feet together, legs straight, arms straight down along the sides of the body. One single figure, strict front view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
 ```
 
-### `jack-2.png` — середина
+### `jack-2.png` — конец
 ```
-Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Jumping jack, MIDDLE: mid-jump, feet apart, arms out to the sides at shoulder height. One single figure, strict front view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
-```
-
-### `jack-3.png` — конец
-```
-Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Jumping jack, END: landed with feet wide apart, arms straight overhead, like a star. One single figure, strict front view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
+Use the attached images as the exact character reference: the dragon and its previous pose (same character, no clothes, same style, same camera angle, same scale, same position in the frame). Now draw it in exactly this pose: standing upright facing the viewer, feet wide apart (much wider than the shoulders), legs straight, both arms straight and raised high above the head, hands almost touching, so the body looks like a star or the letter X. One single figure, strict front view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
 ```
 
-## 14. Mountain climbers — «скалолаз»
+## 14. Mountain climbers — «скалолаз» (2 картинки)
 
 ### `climber-1.png` — начало
 ```
-Use the attached athletic dragon as the exact character reference (same head, horns, eyes, wings, tail, black scaly skin, human-proportioned athletic body, no clothes). Show correct exercise technique clearly. Mountain climber, START: high plank on straight arms, hands under shoulders, body straight. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
+Use the attached dragon as the exact character reference (same head, horns, eyes, wings, tail, black scaly skin, human-proportioned athletic body, no clothes). Draw it in exactly this pose: the body is in a straight line from head to heels, supported on straight arms and the toes of both feet, hands on the floor directly under the shoulders, hips low and level, looking at the floor. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
 ```
 
-### `climber-2.png` — середина
+### `climber-2.png` — конец
 ```
-Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Mountain climber, MIDDLE: right knee pulled toward the chest, left leg straight back, hips low. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
-```
-
-### `climber-3.png` — конец
-```
-Use the attached images as the exact character reference: the athletic dragon and the previous step of this exercise (same character, no clothes, same style, same camera angle and scale). Show correct exercise technique clearly. Mountain climber, END: legs switched, left knee pulled toward the chest, right leg straight back, hips low. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, fitness instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
+Use the attached images as the exact character reference: the dragon and its previous pose (same character, no clothes, same style, same camera angle, same scale, same position in the frame). Now draw it in exactly this pose: hands stay on the floor in the same place under the shoulders, arms straight, the left leg stays straight back on its toes, and the right knee is bent and pulled forward under the body close to the chest, right foot off the floor. Hips stay low. One single figure, strict side view, full body, the whole pose clearly visible, centered, clean dark outline, soft cel shading, instruction illustration style, transparent background, no text, no labels, no arrows, 1024x1024.
 ```
