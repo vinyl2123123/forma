@@ -217,6 +217,14 @@ export async function compressImage(file, maxSide = 1080, square = false) {
 
 const sortedPhotos = async () => (await db.all('photos')).sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
 
+// Название фото: своё, или дата + номер за день — «Dec 6, 2026 (2)»
+function photoLabel(p, photos, opts = { month: 'short', day: 'numeric', year: 'numeric' }) {
+  if (p.name) return p.name;
+  const same = photos.filter((x) => x.date === p.date);
+  const n = same.findIndex((x) => x.id === p.id) + 1;
+  return fmtDate(p.date, opts) + (n > 1 ? ` (${n})` : '');
+}
+
 async function photosPart(profile) {
   const photos = await sortedPhotos();
   // Группируем по месяцам
@@ -234,8 +242,8 @@ async function photosPart(profile) {
     ${photos.length ? Object.entries(groups).map(([m, list]) => `
       <h2 class="month">${m}</h2>
       <div class="gallery">${list.map((p) => `
-        <button class="ph" data-id="${p.id}"><img src="${urlOf(p.blob)}" alt="Photo from ${fmtDate(p.date)}" loading="lazy">
-          <span>${fmtDate(p.date, { month: 'short', day: 'numeric' })}</span></button>`).join('')}
+        <button class="ph" data-id="${p.id}"><img src="${urlOf(p.blob)}" alt="${esc(photoLabel(p, photos))}" loading="lazy">
+          <span>${esc(photoLabel(p, photos, { month: 'short', day: 'numeric' }))}</span></button>`).join('')}
       </div>`).join('')
     : `<div class="card glass placeholder">${mascot('selfie', 'happy', 'm-md')}No photos yet</div>`}`;
   stagger();
@@ -255,22 +263,36 @@ async function photosPart(profile) {
       toast('Couldn’t save the photo');
     }
   };
-  view.querySelectorAll('.ph').forEach((b) => b.onclick = () => openPhoto(profile, photos.find((p) => p.id === Number(b.dataset.id))));
+  view.querySelectorAll('.ph').forEach((b) => b.onclick = () => openPhoto(profile, photos.find((p) => p.id === Number(b.dataset.id)), photos));
 }
 
 // Фото на весь экран
-function openPhoto(profile, p) {
+function openPhoto(profile, p, photos) {
   const box = document.createElement('div');
   box.className = 'lightbox';
   box.innerHTML = `
     <img src="${urlOf(p.blob)}" alt="">
     <div class="lb-bar">
-      <div><b>${fmtDate(p.date)}</b>${p.weight ? `<small>${kg(p.weight)} kg</small>` : ''}</div>
+      <div class="lb-name"><input id="lb-name" maxlength="40" value="${esc(p.name ?? '')}" placeholder="${esc(photoLabel({ ...p, name: '' }, photos))}" aria-label="Photo name">
+        <small>${fmtDate(p.date)}${p.weight ? ` · ${kg(p.weight)} kg` : ''}</small></div>
       <button class="icon-btn glass" id="lb-del" aria-label="Delete photo">🗑</button>
       <button class="icon-btn glass" id="lb-close" aria-label="Close">✕</button>
     </div>`;
   document.body.appendChild(box);
-  const close = () => { box.classList.add('out'); setTimeout(() => box.remove(), 220); };
+  let renamed = false;
+  const close = () => {
+    box.classList.add('out'); setTimeout(() => box.remove(), 220);
+    if (renamed) progressScreen(profile, 'photos');
+  };
+  const name = box.querySelector('#lb-name');
+  name.onchange = async () => {
+    const v = name.value.trim();
+    await db.put('photos', { ...p, name: v || undefined });
+    p.name = v || undefined;
+    renamed = true;
+    toast(v ? 'Name saved' : 'Name removed');
+  };
+  name.onkeydown = (e) => { if (e.key === 'Enter') name.blur(); };
   box.querySelector('#lb-close').onclick = close;
   box.querySelector('img').onclick = close;
   box.querySelector('#lb-del').onclick = async () => {
@@ -287,7 +309,7 @@ async function comparePart(profile, mode = 'slider') {
   const photos = await sortedPhotos();
   if (photos.length < 2) { location.hash = '#progress/photos'; return; }
   let a = photos[0], b = photos.at(-1);
-  const option = (p, sel) => `<option value="${p.id}" ${p.id === sel.id ? 'selected' : ''}>${fmtDate(p.date, { month: 'short', day: 'numeric', year: 'numeric' })}${p.weight ? ` · ${kg(p.weight)} kg` : ''}</option>`;
+  const option = (p, sel) => `<option value="${p.id}" ${p.id === sel.id ? 'selected' : ''}>${esc(photoLabel(p, photos))}${p.weight ? ` · ${kg(p.weight)} kg` : ''}</option>`;
 
   const draw = () => {
     releasePhotos();
@@ -305,8 +327,8 @@ async function comparePart(profile, mode = 'slider') {
         <a href="#progress/compare:side" class="${mode === 'side' ? 'on' : ''}">Side by side</a></nav>
       ${mode === 'side'
         ? `<div class="side">
-            <figure><img src="${urlOf(a.blob)}" alt="Before"><figcaption>Before</figcaption></figure>
-            <figure><img src="${urlOf(b.blob)}" alt="After"><figcaption>After</figcaption></figure></div>`
+            <figure><img src="${urlOf(a.blob)}" alt="Before"><figcaption>${esc(photoLabel(a, photos))}</figcaption></figure>
+            <figure><img src="${urlOf(b.blob)}" alt="After"><figcaption>${esc(photoLabel(b, photos))}</figcaption></figure></div>`
         : `<div class="slider" id="slider" style="--p:50%; aspect-ratio:${b.w}/${b.h}">
             <img src="${urlOf(a.blob)}" alt="Before" class="s-a">
             <img src="${urlOf(b.blob)}" alt="After" class="s-b">
