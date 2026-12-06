@@ -31,7 +31,7 @@ function bindTip(root, items, show, initial) {
     items.forEach((it, i) => { if (it.x != null && Math.abs(it.x - x) < dist) { dist = Math.abs(it.x - x); best = i; } });
     if (best === picked || best < 0) return;
     picked = best;
-    tip.innerHTML = show(items[best]);
+    tip.innerHTML = show(items[best], best);
     root.querySelectorAll('[data-i]').forEach((el) => el.classList.toggle('on', Number(el.dataset.i) === best));
     const cross = root.querySelector('.cross');
     if (cross) { cross.setAttribute('x1', items[best].x); cross.setAttribute('x2', items[best].x); cross.style.opacity = 1; }
@@ -78,9 +78,10 @@ export function barChart(root, data, { unit = '', initial = '' } = {}) {
 }
 
 // Линия по датам: [{ t: время в мс, y, tip }]
-export function lineChart(root, points, { unit = '', initial = '', decimals = 1 } = {}) {
+// trend — вторая линия (например, средний вес за неделю): [{ t, y }] с теми же датами
+export function lineChart(root, points, { unit = '', initial = '', decimals = 1, trend = null, trendName = 'avg' } = {}) {
   if (!points.length) { root.innerHTML = ''; return; }
-  const ys = points.map((p) => p.y);
+  const ys = points.map((p) => p.y).concat(trend ? trend.map((p) => p.y) : []);
   let lo = Math.min(...ys), hi = Math.max(...ys);
   const padY = Math.max(1, (hi - lo) * .25);
   lo = Math.floor(lo - padY); hi = Math.ceil(hi + padY);
@@ -90,6 +91,8 @@ export function lineChart(root, points, { unit = '', initial = '', decimals = 1 
   const items = points.map((p) => ({ ...p, x: sx(p.t), yy: sy(p.y) }));
   const line = items.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)},${p.yy.toFixed(1)}`).join(' ');
   const area = `${line} L${items.at(-1).x},${PAD.top + IH} L${items[0].x},${PAD.top + IH} Z`;
+  const tline = trend?.length > 1
+    ? trend.map((p, i) => `${i ? 'L' : 'M'}${sx(p.t).toFixed(1)},${sy(p.y).toFixed(1)}`).join(' ') : '';
   const fmtD = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   const xl = items.length > 1
     ? `<text class="ax" x="${items[0].x}" y="${H - 8}" text-anchor="start">${fmtD(t0)}</text>
@@ -104,10 +107,12 @@ export function lineChart(root, points, { unit = '', initial = '', decimals = 1 
       </linearGradient></defs>
       ${grid(lo, hi, (v) => (Number.isInteger(v) ? v : v.toFixed(1)))}
       <path class="area" d="${area}"/>
-      <path class="line" d="${line}" pathLength="1"/>
+      <path class="line${tline ? ' soft' : ''}" d="${line}" pathLength="1"/>
+      ${tline ? `<path class="trend" d="${tline}" pathLength="1"/>` : ''}
       <line class="cross" y1="${PAD.top}" y2="${PAD.top + IH}"/>
       ${items.map((p, i) => `<circle class="dot ${showDots ? '' : 'hide'}" data-i="${i}" cx="${p.x}" cy="${p.yy}" r="4"/>`).join('')}
       ${xl}
     </svg>`;
-  bindTip(root, items, (p) => `<b>${p.y.toFixed(decimals)}</b> ${unit} · ${p.tip ?? fmtD(p.t)}`, initial);
+  bindTip(root, items, (p, i) => `<b>${p.y.toFixed(decimals)}</b> ${unit} · ${p.tip ?? fmtD(p.t)}`
+    + (trend?.[i] ? ` · ${trendName} ${trend[i].y.toFixed(decimals)}` : ''), initial);
 }

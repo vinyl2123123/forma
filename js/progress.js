@@ -134,6 +134,16 @@ async function weightPart(profile) {
   const list = (await db.all('weights')).sort((a, b) => a.date.localeCompare(b.date));
   const last = list.at(-1), first = list[0];
   const diff = last && first ? last.weight - first.weight : 0;
+  // Средний вес за 7 дней на каждую дату: сглаживает скачки из-за воды и еды
+  const day = (d) => new Date(d + 'T12:00').getTime();
+  const avg = list.map((w) => {
+    const win = list.filter((x) => x.date <= w.date && day(w.date) - day(x.date) < 7 * 864e5);
+    return { t: day(w.date), date: w.date, y: win.reduce((a, x) => a + x.weight, 0) / win.length };
+  });
+  const avgNow = avg.at(-1);
+  // Изменение средней за неделю: с последней средней, которая была 7+ дней назад
+  const avgWeekAgo = avgNow && avg.filter((a) => avgNow.t - a.t >= 7 * 864e5).at(-1);
+  const weekDiff = avgWeekAgo ? avgNow.y - avgWeekAgo.y : null;
   view.innerHTML = `
     <h1>Progress</h1>
     ${segHtml('weight')}
@@ -143,6 +153,8 @@ async function weightPart(profile) {
         <div class="streak-num num" style="font-size:60px">${last ? kg(last.weight) : '—'}<span class="kg"> kg</span></div>
         ${list.length > 1 ? `<p class="hint">Since ${fmtDate(first.date, { month: 'short', day: 'numeric' })}:
           <b class="${diff < 0 ? 'down' : diff > 0 ? 'up' : ''}">${diff > 0 ? '+' : ''}${kg(diff)} kg</b></p>` : ''}
+        ${list.length > 2 ? `<p class="hint">Weekly average: <b>${kg(avgNow.y)} kg</b>${weekDiff != null
+          ? ` · <b class="${weekDiff < 0 ? 'down' : weekDiff > 0 ? 'up' : ''}">${weekDiff > 0 ? '+' : ''}${kg(weekDiff)}</b> this week` : ''}</p>` : ''}
       </div>
       ${icon('scale', 'ic-xl float')}
     </section>
@@ -153,7 +165,8 @@ async function weightPart(profile) {
         <button class="btn" id="w-save" style="flex:0 0 auto;width:auto;min-height:56px">Save</button>
       </div>
     </section>
-    ${list.length > 1 ? `<section class="card glass"><div class="card-title"><b>Weight chart</b><span>kg</span></div><div id="chart"></div></section>` : ''}
+    ${list.length > 1 ? `<section class="card glass"><div class="card-title"><b>Weight chart</b><span>kg</span></div><div id="chart"></div>
+      ${list.length > 2 ? '<div class="chart-legend"><span><i></i>Daily</span><span><i class="tr"></i>Weekly average</span></div>' : ''}</section>` : ''}
     ${list.length ? `<section class="card glass lib">
       <div class="card-title"><b>Entries</b><span>${list.length}</span></div>
       ${list.slice().reverse().slice(0, 30).map((w) => `
@@ -163,7 +176,7 @@ async function weightPart(profile) {
   stagger();
   if (list.length > 1) {
     lineChart(view.querySelector('#chart'), list.map((w) => ({ t: new Date(w.date + 'T12:00').getTime(), y: w.weight, tip: fmtDate(w.date, { month: 'long', day: 'numeric' }) })),
-      { unit: 'kg' });
+      { unit: 'kg', trend: list.length > 2 ? avg : null, trendName: 'avg' });
   }
   view.querySelector('#w-save').onclick = async () => {
     const v = Number(view.querySelector('#w-val').value.replace(',', '.'));

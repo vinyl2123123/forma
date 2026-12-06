@@ -855,3 +855,10 @@ a.plan-row:active, .lib-row:active { background: rgba(255, 255, 255, .06); }
 .wbody.compact .ht-stage { aspect-ratio: 2 / 1; }
 .wbody.compact + .wfoot { margin-top: 12px; }
 .w-more { margin-top: 14px; }
+
+/* Средний вес за неделю: дневные значения бледнее, средняя — яркая */
+.chart .line.soft { stroke: rgba(168, 85, 247, .45); stroke-width: 1.5; }
+.chart .trend { fill: none; stroke: #f472d0; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.4s var(--ease) .2s forwards; filter: drop-shadow(0 0 6px rgba(244, 114, 208, .5)); }
+.chart-legend { position: relative; z-index: 1; display: flex; gap: 14px; margin-top: 6px; font-size: 12px; color: var(--muted); }
+.chart-legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; background: rgba(168, 85, 247, .6); }
+.chart-legend i.tr { background: #f472d0; }
