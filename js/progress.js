@@ -1,6 +1,6 @@
 // Вкладка «Прогресс»: рекорды, графики упражнений, вес, фото «до / после».
 import { db, today } from './db.js';
-import { allExercises } from './program.js';
+import { allExercises, getTests } from './program.js';
 import { recordsOf, weeklyOf, historyOf } from './stats.js';
 import { barChart, lineChart } from './charts.js';
 import { view, esc, plural, toast, stagger, countUp, unit, icon, mascot } from './ui.js';
@@ -41,7 +41,7 @@ export async function progressScreen(profile, arg) {
 // ===================================================================
 async function records() {
   const workouts = await db.all('workouts');
-  const r = recordsOf(workouts, await allExercises());
+  const r = recordsOf(workouts, await allExercises(), await getTests());
   const plank = r.best.plank?.value ?? 0;
   view.innerHTML = `
     <h1>Progress</h1>
@@ -60,7 +60,7 @@ async function records() {
       <div class="card-title"><b>Best set</b><span>all time</span></div>
       ${r.list.length ? r.list.sort((a, b) => b.date.localeCompare(a.date)).map((x) => `
         <a class="lib-row" href="#progress/ex:${x.id}"><span class="plan-ic">${icon(x.icon)}</span>
-          <div><b>${esc(x.name)}</b><small>${fmtDate(x.date, { month: 'long', day: 'numeric' })}</small></div>
+          <div><b>${esc(x.name)}</b><small>${fmtDate(x.date, { month: 'long', day: 'numeric' })}${x.test ? ' · test' : ''}</small></div>
           <span class="plan-amount num">${x.value}<small>${unit(x.type)}${x.perSide ? '/side' : ''}</small></span></a>`).join('')
         : '<p class="placeholder" style="padding:18px">Records show up after your first workout.</p>'}
     </section>`;

@@ -472,7 +472,7 @@ async function finishStep(s) {
   };
   view.querySelector('#save').onclick = async () => {
     const progress = await getProgress();
-    const prevBest = recordsOf(await db.all('workouts'), []).best;
+    const prevBest = recordsOf(await db.all('workouts'), [], await getTests()).best;
     const records = newRecords(prevBest, s.items);
     const changes = applyResults(progress, s.items, effort);
     await db.set('progress', progress);

@@ -44,8 +44,9 @@ export function weeklyOf(workouts, exId) {
   return weeks.slice(-16); // последние 16 недель
 }
 
-// Рекорды
-export function recordsOf(workouts, exercises) {
+// Рекорды за всё время: тренировки + стартовый и контрольные тесты
+const TEST_TYPES = { pushup: 'reps', squat: 'reps', plank: 'time', crunch: 'reps' };
+export function recordsOf(workouts, exercises, tests = []) {
   const best = {}; // id → { value, date }
   let totalReps = 0, longest = 0;
   for (const w of workouts) {
@@ -57,6 +58,14 @@ export function recordsOf(workouts, exercises) {
       }
     }
     if (!w.recovery && w.finishedAt && w.startedAt) longest = Math.max(longest, Math.round((w.finishedAt - w.startedAt) / 60000));
+  }
+  for (const t of tests) {
+    for (const [id, type] of Object.entries(TEST_TYPES)) {
+      const v = Number(t.results?.[id]);
+      if (!v) continue;
+      if (type === 'reps') totalReps += v;
+      if (!best[id] || v > best[id].value) best[id] = { value: v, date: t.date, test: true };
+    }
   }
   const s = streaks(byDay(workouts));
   const list = exercises
