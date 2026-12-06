@@ -151,12 +151,14 @@ function shouldSendMorning(rec, now) {
 }
 
 const MESSAGES = [
-  { title: 'Train now? 💪', body: 'Your dragon is ready when you are.' },
-  { title: 'Quick workout?', body: '15 minutes at home is enough.' },
-  { title: 'Time to move 🐉', body: 'Tap to start — or snooze it.' },
+  { title: 'Потренируемся? 💪', body: 'Дракончик готов, ждёт только тебя.' },
+  { title: 'Быстрая тренировка?', body: 'Хватит и 15 минут дома.' },
+  { title: 'Пора размяться 🐉', body: 'Нажми, чтобы начать, или отложи.' },
 ];
+// 1 день, 2 дня, 5 дней
+const ruDays = (n) => (n % 10 === 1 && n % 100 !== 11 ? 'день' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'дня' : 'дней');
 function messageFor(rec) {
-  if (rec.streak > 0) return { title: `Keep your ${rec.streak}-day streak 🔥`, body: 'A short workout today keeps it alive.' };
+  if (rec.streak > 0) return { title: `Серия ${rec.streak} ${ruDays(rec.streak)} подряд 🔥`, body: 'Короткая тренировка сегодня — и серия не прервётся.' };
   return MESSAGES[Math.floor(Math.random() * MESSAGES.length)];
 }
 
@@ -167,7 +169,7 @@ async function tick(env, now = Date.now()) {
     const rec = await env.REMIND.get(name, 'json');
     const jobs = [];
     if (shouldSendMorning(rec, now)) {
-      jobs.push({ title: 'Good morning ☀️', body: 'Step on the scale and take today’s photo.', url: './#morning', tag: 'morning' });
+      jobs.push({ title: 'Доброе утро ☀️', body: 'Встань на весы и сделай фото на сегодня.', url: './#morning', tag: 'morning' });
       rec.mLast = now;
     }
     if (shouldSend(rec, now)) {
@@ -209,7 +211,7 @@ async function handle(request, env) {
     const keep = Object.keys(rec.steps).sort().slice(-120);   // храним последние 120 дней
     rec.steps = Object.fromEntries(keep.map((d) => [d, rec.steps[d]]));
     await env.REMIND.put(key, JSON.stringify(rec));
-    return text(`Saved ${n} steps for ${date} ✓`);
+    return text(`Сохранил ${n} шагов за ${date} ✓`);
   }
 
   // Будильник из «Команд»: …/wake?id=…  → сразу шлём «Доброе утро» (если сегодня ещё не взвешивался)
@@ -218,14 +220,14 @@ async function handle(request, env) {
     if (!okId(id)) return text('Wrong id', 400);
     const key = `u:${id}`;
     const rec = await env.REMIND.get(key, 'json');
-    if (!rec?.sub) return text('Turn on reminders in Forma first', 400);
+    if (!rec?.sub) return text('Сначала включи напоминания в Forma', 400);
     const now = Date.now();
-    if (rec.mDone === localNow(rec.tz, now).date) return text('Already done today ✓');
-    const status = await sendPush(env, rec, { title: 'Good morning ☀️', body: 'Warm-up, weight and today’s photo.', url: './#morning', tag: 'morning' });
+    if (rec.mDone === localNow(rec.tz, now).date) return text('Сегодня уже взвешивался ✓');
+    const status = await sendPush(env, rec, { title: 'Доброе утро ☀️', body: 'Разминка, вес и фото на сегодня.', url: './#morning', tag: 'morning' });
     if (status === 404 || status === 410) rec.sub = null;
     rec.mLast = now;                        // утреннее по времени сегодня уже не нужно
     await env.REMIND.put(key, JSON.stringify(rec));
-    return text(status < 300 ? 'Good morning sent ✓' : `Push failed (${status})`);
+    return text(status < 300 ? 'Доброе утро отправлено ✓' : `Не получилось отправить (${status})`);
   }
 
   if (request.method !== 'POST') return text('Not found', 404);
@@ -252,7 +254,7 @@ async function handle(request, env) {
     case '/snooze': rec.snoozeUntil = Date.now() + Math.min(6, Math.max(0.25, Number(body.hours) || 1)) * 3600e3; break;
     case '/test': {
       if (!rec.sub) return json({ error: 'no subscription' }, 400);
-      const status = await sendPush(env, rec, { title: 'Forma 🐉', body: 'Reminders work! See you at your next workout.', url: './#remind' });
+      const status = await sendPush(env, rec, { title: 'Forma 🐉', body: 'Напоминания работают! До встречи на тренировке.', url: './#remind' });
       return json({ ok: status < 300, status });
     }
     case '/state': break; // просто вернуть шаги
