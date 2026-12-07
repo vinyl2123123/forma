@@ -25,7 +25,7 @@ for p in files:
     back = np.isin(lab, list(edge))
     # Замкнутые кусочки фона (между хвостом и ногой и т.п.) — тоже прозрачные, если они не мелкие (глаза, блики)
     sizes = ndimage.sum(np.ones_like(lab), lab, range(1, lab.max() + 1))
-    holes = [i + 1 for i, n in enumerate(sizes) if n > 300 and (i + 1) not in edge]
+    holes = [i + 1 for i, n in enumerate(sizes) if n > 25 and (i + 1) not in edge]
     back |= np.isin(lab, holes)
     # Мягкий край: полупрозрачность по расстоянию до фона в узкой полосе у границы
     ring = ndimage.binary_dilation(back, iterations=2) & ~back

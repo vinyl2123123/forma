@@ -23,18 +23,24 @@ const saveCurrent = (s) => db.set('current', s);
 const clearCurrent = () => db.set('current', null);
 
 const icOf = (x) => x?.icon ?? 'star';
+// Иконка упражнения: дракон в позе, если есть картинки; иначе обычный значок
+const exIc = (x) => (howtoCount(x?.id) ? `<img class="ic ex-thumb" src="assets/howto/thumb/${x.id}.png" alt="" decoding="async">` : icon(icOf(x)));
 
 // Картинки «как делать»: 1–3 кадра, сами листаются; нет файла — блок исчезает
 const STEP_NAMES = { 1: ['The pose'], 2: ['Start', 'End'], 3: ['Start', 'Middle', 'End'] };
 const howtoHtml = (ex) => {
   const n = howtoCount(ex?.id);
   if (!n) return '';
-  const anim = HOWTO_ANIM.has(ex.id);
-  const names = anim ? ['Motion', ...STEP_NAMES[n]] : STEP_NAMES[n];
-  const src = (i) => (anim ? (i ? `${ex.id}-${i}.png` : `${ex.id}.webp`) : `${ex.id}-${i + 1}.png`);
+  // Есть живая анимация — показываем только её, без кнопок
+  if (HOWTO_ANIM.has(ex.id)) return `
+  <figure class="howto glass" data-n="1">
+    <div class="ht-stage"><img src="assets/howto/${ex.id}.webp" alt="${esc(ex.name)}" class="on" decoding="async"
+      onerror="this.closest('.howto')?.remove()"></div>
+  </figure>`;
+  const names = STEP_NAMES[n];
   return `
-  <figure class="howto glass" data-n="${names.length}"${anim ? ' data-anim' : ''}>
-    <div class="ht-stage">${names.map((_, i) => `<img src="assets/howto/${src(i)}" alt="${esc(ex.name)}, ${names[i].toLowerCase()}"
+  <figure class="howto glass" data-n="${n}">
+    <div class="ht-stage">${names.map((_, i) => `<img src="assets/howto/${ex.id}-${i + 1}.png" alt="${esc(ex.name)}, ${names[i].toLowerCase()}"
       class="${i ? '' : 'on'}" decoding="async" onerror="this.closest('.howto')?.remove()">`).join('')}</div>
     ${n > 1 ? `<figcaption class="ht-steps">${names.map((s, i) =>
       `<button type="button" class="${i ? '' : 'on'}" data-i="${i}">${s}</button>`).join('')}</figcaption>` : ''}
@@ -56,8 +62,7 @@ function bindHowto(root = view) {
     btns.forEach((b, j) => b.classList.toggle('on', j === k));
   };
   btns.forEach((b) => (b.onclick = () => { clearInterval(howtoTimer); show(+b.dataset.i); }));
-  // С анимацией кадры не листаем: она движется сама, кнопки показывают отдельные позы
-  if (fig.hasAttribute('data-anim') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   howtoTimer = setInterval(() => {
     if (!fig.isConnected) return clearInterval(howtoTimer);
     show((i + 1) % imgs.length);
@@ -158,7 +163,7 @@ export async function workoutHome(profile) {
       <div class="plan-row warm"><span class="plan-ic">${icon('fire')}</span>
         <div><b>Warm-up</b><small>${WARMUP.length} moves × ${WARMUP_SECONDS} sec</small></div></div>
       ${plan.items.map((it) => `
-        <a class="plan-row${FOCUS[plan.focus].groups.includes(it.group) ? ' focus' : ''}" href="#ex/${it.id}"><span class="plan-ic">${icon(icOf(it))}</span>
+        <a class="plan-row${FOCUS[plan.focus].groups.includes(it.group) ? ' focus' : ''}" href="#ex/${it.id}"><span class="plan-ic">${exIc(it)}</span>
           <div><b>${esc(it.name)}</b><small>${esc(it.variantName)}</small></div>
           <span class="plan-amount num">${it.sets}×${it.target}<small>${unit(it.type)}${it.perSide ? '/side' : ''}</small></span>
         </a>`).join('')}`;
@@ -217,7 +222,7 @@ function libraryHtml(exercises, progress) {
       ${list.map((e) => {
         const p = progress[e.id];
         return `<a class="lib-row" href="#ex/${e.id}">
-          <span class="plan-ic">${icon(icOf(e))}</span>
+          <span class="plan-ic">${exIc(e)}</span>
           <div><b>${esc(e.name)}</b><small>${p ? `${amount(e.type, p.target, e.perSide)}${e.variants ? ' · ' + esc(e.variants[p.variant]) : ''}` : 'not done yet'}</small></div>
           <span class="chev">›</span></a>`;
       }).join('')}
@@ -328,7 +333,7 @@ async function setStep(s) {
     ${topbar(s, `Exercise ${s.ex + 1} of ${s.items.length}`)}
     <div class="wbody${howtoCount(ex?.id) ? ' compact' : ''}">
       <div class="w-head">
-        <span class="w-ic glass">${icon(icOf(it))}</span>
+        <span class="w-ic glass">${exIc(it)}</span>
         <div><h1 class="w-title">${esc(it.name)}</h1>
           ${it.variantName ? `<span class="chip">${esc(it.variantName)}</span>` : ''}</div>
       </div>
@@ -426,7 +431,7 @@ async function restStep(s) {
       ${ringHtml(`<b class="num ring-big" id="sec">${left}</b><small>seconds</small>`)}
       <div class="up-next glass">
         <small>Up next</small>
-        <div><span class="plan-ic">${icon(icOf(it))}</span>
+        <div><span class="plan-ic">${exIc(it)}</span>
           <b>${esc(it.name)}</b>
           <span class="num">${amount(it.type, it.target, it.perSide)} · set ${s.set + 1}/${it.sets}</span></div>
       </div>
@@ -515,7 +520,7 @@ async function finishStep(s) {
       </section>
       <section class="card glass" style="margin-top:14px">
         ${s.items.map((it) => `
-          <div class="res-row"><span class="plan-ic">${icon(icOf(it))}</span>
+          <div class="res-row"><span class="plan-ic">${exIc(it)}</span>
             <div><b>${esc(it.name)}</b><small>goal ${it.target} ${unit(it.type)}</small></div>
             <span class="num res-sets">${Array.from({ length: it.sets }, (_, i) => {
               const d = it.done[i];
@@ -740,7 +745,7 @@ export async function exerciseScreen(profile, id) {
 
   view.innerHTML = `
     <a class="back" href="#workout">‹ Workout</a>
-    <div class="w-head"><span class="w-ic glass">${icon(icOf(ex))}</span>
+    <div class="w-head"><span class="w-ic glass">${exIc(ex)}</span>
       <div><h1 class="w-title">${esc(ex.name)}</h1><span class="chip">${GROUPS[ex.group]}</span></div></div>
     ${howtoHtml(ex)}
     ${ex.tech?.length ? `<section class="card glass"><div class="card-title"><b>Technique</b></div>
