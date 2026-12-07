@@ -225,6 +225,7 @@ const screens = {
     const [progress, tests, current, steps, needBackup, wrap] = await Promise.all([
       getProgress(), getTests(), db.get('current'), DEMO ? {} : rem.cachedSteps(), DEMO ? false : backupDue(), DEMO ? null : readyWrap()]);
     const stepsToday = steps[today()];
+    const warmed = !DEMO && (await db.get('mWarm')) === today();  // утренняя зарядка сегодня
     const needTest = !Object.keys(progress).length;
     let cta;
     if (current) cta = { title: 'Resume workout', sub: 'you stopped halfway' };
@@ -286,6 +287,7 @@ const screens = {
         ${mascot('workout', 'idle', 'm-btn')}
         <span>${cta.title}<small>${cta.sub}</small></span>
       </button>
+      ${warmed ? `<a class="note glass link" href="#morning">${icon('fire')}<span><b>Morning warm-up</b> done ✓</span></a>` : ''}
       ${wrap ? `<a class="note glass link" href="${wrap.href}">${icon('party')}<span><b>${wrap.title}!</b> ${esc(wrap.sub)} ›</span></a>` : ''}
       ${testDue ? `<a class="note glass link" href="#test/control">${icon('target')}<span><b>Check-up time.</b> See how much stronger you got ›</span></a>` : ''}
       ${needBackup ? `<a class="note glass link" href="#profile/backup">${icon('save')}<span><b>Backup time.</b> Save a copy of your data ›</span></a>` : ''}
