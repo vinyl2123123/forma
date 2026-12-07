@@ -24,8 +24,13 @@ for p in files:
     edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
     back = np.isin(lab, list(edge))
     # Замкнутые кусочки фона (между хвостом и ногой и т.п.) — тоже прозрачные, если они не мелкие (глаза, блики)
-    sizes = ndimage.sum(np.ones_like(lab), lab, range(1, lab.max() + 1))
-    holes = [i + 1 for i, n in enumerate(sizes) if n > 25 and (i + 1) not in edge]
+    # Глаза — маленькие круглые пятна, их оставляем; убираем крупные и узкие вытянутые (щель под хвостом)
+    holes = []
+    for i, sl in enumerate(ndimage.find_objects(lab)):
+        if sl is None or (i + 1) in edge: continue
+        n = int((lab[sl] == i + 1).sum())
+        hh, ww = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start
+        if n > 300 or (n > 25 and max(ww, hh) > 3 * min(ww, hh)): holes.append(i + 1)
     back |= np.isin(lab, holes)
     # Мягкий край: полупрозрачность по расстоянию до фона в узкой полосе у границы
     ring = ndimage.binary_dilation(back, iterations=2) & ~back
