@@ -39,16 +39,20 @@ for p in files:
         hh, ww = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start
         if n > 300 or (n > 25 and max(ww, hh) > 3 * min(ww, hh)): holes.append(i + 1)
     back |= np.isin(lab, holes)
-    # Мягкий край: полупрозрачность по расстоянию до фона в узкой полосе у границы
-    ring = ndimage.binary_dilation(back, iterations=2) & ~back
-    alpha = np.where(back, 0, 255).astype(float)
-    alpha[ring] = np.clip((dist[ring] - 10) / 60 * 255, 0, 255)
-    # Оставить только саму фигуру — самое большое пятно
-    lab2, n2 = ndimage.label(alpha > 40)
+    # Фигура = всё, что не фон; только самое большое пятно (без мусора по краям кадра)
+    fg = ~back
+    lab2, n2 = ndimage.label(fg)
     if n2 > 1:
         big = np.argmax(ndimage.sum(np.ones_like(lab2), lab2, range(1, n2 + 1))) + 1
-        keep = ndimage.binary_dilation(lab2 == big, iterations=3)
-        alpha[~keep] = 0
+        fg = ndimage.binary_fill_holes(lab2 == big) & fg
+    # Срезать 1 px светлой каймы и перекрасить узкую полосу у края в тёмный контур
+    fg = ndimage.binary_erosion(fg, iterations=1)
+    band = fg & ~ndimage.binary_erosion(fg, iterations=3)
+    dark = np.dstack([ndimage.minimum_filter(im[..., k], size=5) for k in range(3)])
+    im = im.copy()
+    im[band] = np.minimum(im[band], dark[band] + 25)
+    alpha = np.clip(ndimage.gaussian_filter(fg.astype(float), 0.7) * 255, 0, 255)
+    alpha[~ndimage.binary_dilation(fg, iterations=2)] = 0
     rgba = np.dstack([im, alpha]).astype(np.uint8)
     img = Image.fromarray(rgba, 'RGBA')
     if mirror: img = img.transpose(Image.FLIP_LEFT_RIGHT)
@@ -59,7 +63,7 @@ boxes = [c.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox() for c
 x0 = min(bx[0] for bx in boxes); y0 = min(bx[1] for bx in boxes)
 x1 = max(bx[2] for bx in boxes); y1 = max(bx[3] for bx in boxes)
 bw, bh = x1 - x0, y1 - y0
-W, H = 512, 288
+W, H = 640, 360
 s = min(W * 0.92 / bw, H * 0.9 / bh)
 frames = []
 for c in cut:
@@ -70,8 +74,9 @@ for c in cut:
 
 seq = [frames[0]] * hold + frames + [frames[-1]] * hold + frames[::-1][1:-1]
 fps = 24
-seq[0].save(out, save_all=True, append_images=seq[1:], duration=round(1000 / fps), loop=0,
-            quality=62, method=4, lossless=False, disposal=2, background=(0, 0, 0, 0))
+SPEED = 1.2  # чуть быстрее, чем в видео
+seq[0].save(out, save_all=True, append_images=seq[1:], duration=round(1000 / (fps * SPEED)), loop=0,
+            quality=80, method=4, lossless=False, disposal=2, background=(0, 0, 0, 0))
 seq[len(seq) // 3].save(out.replace('.webp', '-peek.png'))
 shutil.rmtree(tmp)
 print(out, len(seq), 'frames', os.path.getsize(out) // 1024, 'KB')
