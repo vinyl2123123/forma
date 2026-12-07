@@ -243,7 +243,7 @@ Use the attached dragon as the exact character reference: same chibi proportions
 # Иконки упражнений (папка `assets/mascot/icons/`)
 
 Маленький дракончик делает упражнение, в том же стиле, что и `icons/stopwatch.png` (планка).
-Прикрепляйте как образец `hello.png` (обычный дракончик, без упражнения). Модель — та же, что для дракончика. Сохраняйте в «Загрузки»
+Прикрепляйте как образец `hello.png` (обычный дракончик, без упражнения). Если поза не выходит, прикрепите второй картинкой кадр из `assets/howto/` с этим упражнением и допишите в начало промпта: «Image 2 is the pose: copy this exact pose.» Модель — та же, что для дракончика. Сохраняйте в «Загрузки»
 в любом порядке, а мне скажите, какая какая — фон я уберу и сам разложу. Для планки берём `stopwatch.png`, рисовать не нужно.
 
 ## У1. `icons/ex-pushup.png` — Отжимания
@@ -267,8 +267,9 @@ Use the attached dragon as the exact character reference: same chibi proportions
 ```
 
 ## У5. `icons/ex-bridge.png` — Ягодичный мост
+Прикрепите **две** картинки: сначала `assets/mascot/hello.png`, потом `assets/howto/bridge-2.png` (поза).
 ```
-Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Take only the character design from the reference, not its pose. Strict side view, the dragon is lying on its back, belly facing up, on a small violet yoga mat. Its head and shoulders rest flat on the mat on the left, both feet stand flat on the mat on the right, knees bent and pointing up, and its hips are lifted high in the air, so the body forms an arch like a bridge between shoulders and feet. Arms lie flat on the mat along the body, tail lies on the mat, head slightly turned to the viewer with a cheeky face. Not sitting, not standing, not on its belly. Tiny emote icon: chibi sticker style, bold readable silhouette, simple side view, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
+Two reference images. Image 1 is the character: copy only its design (chibi proportions, black body, ivory-beige horns, big eyes, small wings, outline style). Image 2 is the pose: copy this exact pose. The chibi dragon lies on its back, face looking up at the sky, the back of its head and shoulders on a small violet yoga mat, feet flat on the mat, knees bent, hips lifted high so the body arches up like a bridge. Strict side view, head on the left, feet on the right. Tiny emote icon: chibi sticker style, bold readable silhouette, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
 ```
 
 ## У6. `icons/ex-calf.png` — Подъёмы на носки
