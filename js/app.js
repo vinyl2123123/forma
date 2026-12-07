@@ -762,8 +762,13 @@ async function route() {
 // Снимок прошлого экрана: при смахивании назад он уже лежит под текущим, как на iPhone
 let snap = null;
 window.addEventListener('hashchange', (e) => {
-  const old = new URL(e.oldURL).hash || '#today';
-  snap = { hash: old, node: view.cloneNode(true), y: old.slice(1).split('/')[0] === 'workout' ? workoutY : window.scrollY };
+  // Приложение иногда само «перерисовывает» экран без смены адреса (конец зарядки) — тогда старого адреса нет
+  try {
+    if (e.oldURL && e.oldURL !== e.newURL) {
+      const old = new URL(e.oldURL).hash || '#today';
+      snap = { hash: old, node: view.cloneNode(true), y: old.slice(1).split('/')[0] === 'workout' ? workoutY : window.scrollY };
+    }
+  } catch { snap = null; }
   route();
 });
 
