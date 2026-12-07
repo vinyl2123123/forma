@@ -1,5 +1,5 @@
 # Из видео Flow: вырезать кусок кадров, убрать светлый фон, собрать петлю туда-обратно в анимированный WebP.
-# python clip.py video.mp4 start end out.webp [mirror]
+# python clip.py video.mp4 start end out.webp [mirror] [loop] [cut=a-b] [hold=N] [light=N] [gray=N]
 import sys, subprocess, os, glob, shutil
 import numpy as np
 from PIL import Image, ImageFilter
@@ -11,10 +11,12 @@ mirror = 'mirror' in extra
 LIGHT = next((int(x[6:]) for x in extra if x.startswith('light=')), 150)
 GRAY = next((int(x[5:]) for x in extra if x.startswith('gray=')), 20)
 hold = next((int(x[5:]) for x in extra if x.startswith('hold=')), 6)
+loop = 'loop' in extra  # движение уже замкнуто (конец = начало): крутим по кругу, без «туда-обратно»
+skip = [tuple(map(int, x[4:].split('-'))) for x in extra if x.startswith('cut=')]  # выкинуть кадры a-b
 tmp = os.path.join(os.path.dirname(out) or '.', '_frames_' + os.path.basename(out))
 shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
 subprocess.run(['ffmpeg', '-v', 'error', '-i', src, '-start_number', '0', os.path.join(tmp, '%03d.png')], check=True)
-files = sorted(glob.glob(os.path.join(tmp, '*.png')))[a:b + 1]
+files = [f for i, f in enumerate(sorted(glob.glob(os.path.join(tmp, '*.png')))) if a <= i <= b and not any(x <= i <= y for x, y in skip)]
 
 cut = []
 for p in files:
@@ -32,12 +34,17 @@ for p in files:
     back = np.isin(lab, list(edge))
     # Замкнутые кусочки фона (между хвостом и ногой и т.п.) — тоже прозрачные, если они не мелкие (глаза, блики)
     # Глаза — маленькие круглые пятна, их оставляем; убираем крупные и узкие вытянутые (щель под хвостом)
+    # Глаза всегда рядом с рогами (светло-бежевые): мелкие дырки далеко от рогов — это щели (рука-тело, крыло-спина)
+    horn = (im.min(2) > 110) & ((im.max(2) - im.min(2)) > 12) & ((im.max(2) - im.min(2)) < 70) & (im[..., 0] >= im[..., 2] + 8)
+    horn = ndimage.binary_opening(horn, iterations=2)
+    far = ndimage.distance_transform_edt(~horn) > 140 if horn.any() else np.zeros(horn.shape, bool)
     holes = []
     for i, sl in enumerate(ndimage.find_objects(lab)):
         if sl is None or (i + 1) in edge: continue
-        n = int((lab[sl] == i + 1).sum())
+        m = lab[sl] == i + 1
+        n = int(m.sum())
         hh, ww = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start
-        if n > 300 or (n > 25 and max(ww, hh) > 3 * min(ww, hh)): holes.append(i + 1)
+        if n > 300 or (n > 25 and max(ww, hh) > 3 * min(ww, hh)) or (n > 25 and far[sl][m].all()): holes.append(i + 1)
     back |= np.isin(lab, holes)
     # Фигура = всё, что не фон; только самое большое пятно (без мусора по краям кадра)
     fg = ~back
@@ -72,7 +79,7 @@ for c in cut:
     canvas.paste(f, ((W - f.width) // 2, (H - f.height) // 2))
     frames.append(canvas)
 
-seq = [frames[0]] * hold + frames + [frames[-1]] * hold + frames[::-1][1:-1]
+seq = frames if loop else [frames[0]] * hold + frames + [frames[-1]] * hold + frames[::-1][1:-1]
 fps = 24
 SPEED = 1.2  # чуть быстрее, чем в видео
 seq[0].save(out, save_all=True, append_images=seq[1:], duration=round(1000 / (fps * SPEED)), loop=0,

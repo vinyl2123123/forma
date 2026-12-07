@@ -145,7 +145,7 @@ export const LIBRARY = [
 // Картинки «как делать»: assets/howto/<id>-1.png … По умолчанию 2 (начало и конец)
 export const HOWTO_STEPS = { pushup: 3, dip: 3, squat: 3, burpee: 3, plank: 1, sideplank: 1 };
 // Упражнения, у которых есть живая анимация assets/howto/<id>.webp (из видео Flow)
-export const HOWTO_ANIM = new Set(['pushup', 'squat', 'crunch', 'jack', 'bridge']);
+export const HOWTO_ANIM = new Set(['pushup', 'squat', 'crunch', 'jack', 'bridge', 'lunge', 'calf', 'superman', 'climber', 'burpee']);
 export const howtoCount =(id) => (LIBRARY.some((e) => e.id === id) ? HOWTO_STEPS[id] ?? 2 : 0);
 
 // Разминка: каждое движение по 30 секунд, переключается само
