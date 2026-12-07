@@ -299,7 +299,7 @@ Use the attached dragon as the exact character reference: same chibi proportions
 
 ## У11. `icons/ex-burpee.png` — Бёрпи
 ```
-Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Take only the character design from the reference, not its pose. Strict side view, the bottom of a burpee on a small violet yoga mat: the baby dragon drops flat onto its belly with its chest on the mat, paws pressed on the mat next to its chest, short legs stretched straight back, a big curved dotted arrow rising from its back up into the air to show it will jump up next, two sweat drops, tired but determined face. Tiny emote icon: chibi sticker style, bold readable silhouette, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
+Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Take only the character design from the reference, not its pose. Front view, the top of a burpee: the baby dragon jumps straight up high above a small violet yoga mat, body in one straight vertical line like a rocket, both arms stretched straight up over its head with the paws clapping together, both legs straight and pressed together pointing down, feet well above the mat, a small round shadow on the mat below. Wings folded behind, determined happy face. No arrows, no sweat drops, no motion lines. Tiny emote icon: chibi sticker style, bold readable silhouette, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
 ```
 
 ## У12. `icons/ex-jack.png` — Джампинг-джек
