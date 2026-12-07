@@ -24,7 +24,11 @@ const clearCurrent = () => db.set('current', null);
 
 const icOf = (x) => x?.icon ?? 'star';
 // Иконка упражнения: дракон в позе, если есть картинки; иначе обычный значок
-const exIc = (x) => (howtoCount(x?.id) ? `<img class="ic ex-thumb" src="assets/howto/thumb/${x.id}.png" alt="" decoding="async">` : icon(icOf(x)));
+// Нарисованные иконки упражнений (assets/mascot/icons/ex-<id>.png); добавили файл — допишите id сюда
+const EX_ICONS = new Set([]);
+const exIc = (x) => (x?.id === 'plank' ? icon('stopwatch')
+  : EX_ICONS.has(x?.id) ? `<img class="ic dr" src="assets/mascot/icons/ex-${x.id}.png" alt="" draggable="false">`
+  : howtoCount(x?.id) ? `<img class="ic ex-thumb" src="assets/howto/thumb/${x.id}.png" alt="" decoding="async">` : icon(icOf(x)));
 
 // Картинки «как делать»: 1–3 кадра, сами листаются; нет файла — блок исчезает
 const STEP_NAMES = { 1: ['The pose'], 2: ['Start', 'End'], 3: ['Start', 'Middle', 'End'] };
