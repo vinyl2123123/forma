@@ -268,7 +268,7 @@ Use the attached dragon as the exact character reference: same chibi proportions
 
 ## У5. `icons/ex-bridge.png` — Ягодичный мост
 ```
-Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Take only the character design from the reference, not its pose. Lies on its back on a small violet yoga mat and lifts its hips up into a glute bridge, knees bent, cheeky face. Tiny emote icon: chibi sticker style, bold readable silhouette, simple side view, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
+Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Take only the character design from the reference, not its pose. Strict side view, the dragon is lying on its back, belly facing up, on a small violet yoga mat. Its head and shoulders rest flat on the mat on the left, both feet stand flat on the mat on the right, knees bent and pointing up, and its hips are lifted high in the air, so the body forms an arch like a bridge between shoulders and feet. Arms lie flat on the mat along the body, tail lies on the mat, head slightly turned to the viewer with a cheeky face. Not sitting, not standing, not on its belly. Tiny emote icon: chibi sticker style, bold readable silhouette, simple side view, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
 ```
 
 ## У6. `icons/ex-calf.png` — Подъёмы на носки
