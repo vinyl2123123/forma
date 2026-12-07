@@ -19,7 +19,7 @@ for p in sorted(glob.glob(os.path.join(src, '*.jpg'))):
     for i, sl in enumerate(ndimage.find_objects(lab3)):
         if sl is None: continue
         m = lab3[sl] == i + 1
-        if m.sum() > 400: back[sl] |= m
+        if m.sum() > 0.004 * dist.size: back[sl] |= m  # крупные дырки — фон; белки глаз меньше, их оставляем
     fg = ~back
     lab2, n2 = ndimage.label(fg)
     if n2 > 1:
