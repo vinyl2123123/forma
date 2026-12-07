@@ -3,7 +3,7 @@
 //
 // ВАЖНО: после любого изменения файлов увеличьте номер версии ниже
 // (v1 → v2 → v3 …). Тогда телефон скачает свежие файлы.
-const CACHE_VERSION = 'forma-v51';
+const CACHE_VERSION = 'forma-v52';
 
 const FILES = [
   './',
@@ -86,8 +86,9 @@ const OPTIONAL = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_VERSION)
-      .then((cache) => cache.addAll(FILES)
-        .then(() => Promise.allSettled(OPTIONAL.map((f) => cache.add(f)))))
+      // cache: 'reload' — мимо кэша браузера, иначе GitHub Pages ещё 10 минут отдаёт старые файлы
+      .then((cache) => cache.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))
+        .then(() => Promise.allSettled(OPTIONAL.map((f) => cache.add(new Request(f, { cache: 'reload' }))))))
       .then(() => self.skipWaiting())
   );
 });
@@ -126,7 +127,9 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(event.request, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
-      return fetch(event.request).then((res) => {
+      // Свои файлы (анимации, картинки) — проверяем у сервера, а не берём старую копию из кэша браузера
+      const same = new URL(event.request.url).origin === self.location.origin && event.request.mode !== 'navigate';
+      return fetch(same ? new Request(event.request.url, { cache: 'no-cache' }) : event.request).then((res) => {
         // Новые файлы (например, свежие картинки дракончика) тоже запоминаем
         if (res.ok && new URL(event.request.url).origin === self.location.origin) {
           const copy = res.clone();

@@ -757,7 +757,16 @@ loadAvatar().then(route);
 
 // Включаем офлайн-режим
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('Service worker failed to start', e));
+  navigator.serviceWorker.register('./sw.js').then((reg) => {
+    // Вернулись в приложение — проверить, нет ли новой версии (с телефона приложение часто не перезапускается, а просто разворачивается)
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch((e) => console.warn('Service worker failed to start', e));
+  // Новая версия встала — один раз перезагружаемся, чтобы сразу показать её
+  const hadSW = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadSW && !reloaded) { reloaded = true; location.reload(); }
+  });
   // Нажали на уведомление, когда приложение уже открыто
   navigator.serviceWorker.addEventListener('message', (e) => { if (e.data?.go) location.hash = e.data.go; });
 }
