@@ -750,55 +750,99 @@ async function route() {
   blob.style.transform = `translateX(${TABS.indexOf(tab) * 100}%)`;
 
   await screens[screen](profile, arg);
+  view.classList.remove('swiping');
   view.style.transition = view.style.transform = view.style.opacity = '';  // после смахивания назад
   window.scrollTo(0, back ? workoutY : 0);
   if (back) requestAnimationFrame(() => window.scrollTo(0, workoutY));
+  requestAnimationFrame(() => document.querySelector('.swipe-under')?.remove());
   // Новые достижения (вес, фото, еда и т.д.) — показываем при переходе между экранах, но не посреди тренировки
   if (!DEMO && !(screen === 'workout' && (await db.get('current')))) checkAndShow().catch(() => {});
 }
 
-window.addEventListener('hashchange', route);
+// Снимок прошлого экрана: при смахивании назад он уже лежит под текущим, как на iPhone
+let snap = null;
+window.addEventListener('hashchange', (e) => {
+  const old = new URL(e.oldURL).hash || '#today';
+  snap = { hash: old, node: view.cloneNode(true), y: old.slice(1).split('/')[0] === 'workout' ? workoutY : window.scrollY };
+  route();
+});
 
 // Смахнуть вправо — назад (на экранах со стрелкой «‹», например упражнение)
 {
-  let sx = 0, sy = 0, dx = 0, on = false, drag = false;
+  let sx = 0, sy = 0, dx = 0, lastX = 0, lastT = 0, speed = 0, on = false, drag = false, under = null;
   const SKIP = 'input, textarea, select, canvas, button, .stepper, .ht-steps, [data-noswipe]';
   const scrollsX = (el) => {
     for (; el && el !== document.body; el = el.parentElement) if (el.scrollWidth > el.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true;
     return false;
   };
-  const reset = (animate) => {
-    view.style.transition = animate ? 'transform .25s ease, opacity .25s ease' : '';
-    view.style.transform = ''; view.style.opacity = '';
+  const backLink = () => view.querySelector('a.back');
+  // Слой снизу: копия прошлого экрана на том же месте прокрутки
+  const makeUnder = () => {
+    document.querySelector('.swipe-under')?.remove();
+    under = document.createElement('div');
+    under.className = 'swipe-under';
+    const href = backLink()?.getAttribute('href');
+    if (snap && snap.hash === href) {
+      const n = snap.node.cloneNode(true);
+      n.removeAttribute('style');
+      n.style.transform = `translateY(${-snap.y}px)`;
+      under.appendChild(n);
+    }
+    under.appendChild(Object.assign(document.createElement('i'), { className: 'swipe-dim' }));
+    document.body.appendChild(under);
+  };
+  const paint = (x, anim) => {
+    const k = Math.min(x / innerWidth, 1);
+    const t = anim ? `transform ${anim}s cubic-bezier(.2,.8,.2,1)` : 'none';
+    view.style.transition = t;
+    view.style.transform = `translateX(${x}px)`;
+    if (under) {
+      under.style.transition = t;
+      under.style.transform = `translateX(${(k - 1) * 30}%)`;
+      const dim = under.querySelector('.swipe-dim');
+      dim.style.transition = anim ? `opacity ${anim}s` : 'none';
+      dim.style.opacity = String(1 - k);
+    }
+  };
+  const cancel = () => {
+    paint(0, .25);
+    setTimeout(() => {
+      if (drag) return;
+      view.classList.remove('swiping'); view.style.transition = view.style.transform = '';
+      under?.remove(); under = null;
+    }, 260);
   };
   document.addEventListener('touchstart', (e) => {
-    on = drag = false; dx = 0;
-    if (e.touches.length !== 1 || !view.querySelector('a.back') || e.target.closest(SKIP) || scrollsX(e.target)) return;
-    sx = e.touches[0].clientX; sy = e.touches[0].clientY; on = true;
+    on = drag = false; dx = 0; speed = 0;
+    if (e.touches.length !== 1 || !backLink() || e.target.closest(SKIP) || scrollsX(e.target)) return;
+    sx = lastX = e.touches[0].clientX; sy = e.touches[0].clientY; lastT = e.timeStamp; on = true;
   }, { passive: true });
   document.addEventListener('touchmove', (e) => {
     if (!on) return;
-    const x = e.touches[0].clientX - sx, y = e.touches[0].clientY - sy;
+    const cx = e.touches[0].clientX;
+    const x = cx - sx, y = e.touches[0].clientY - sy;
     if (!drag) {
       if (Math.abs(y) > 10 && Math.abs(y) > Math.abs(x)) { on = false; return; }  // листает вверх-вниз
-      if (x > 12 && x > Math.abs(y) * 1.5) drag = true; else return;
+      if (x < -6) { on = false; return; }                                          // влево — не наш жест
+      if (x > 12 && x > Math.abs(y) * 1.5) { drag = true; view.classList.add('swiping'); makeUnder(); } else return;
     }
-    dx = Math.max(0, x);
-    view.style.transition = 'none';
-    view.style.transform = `translateX(${dx}px)`;
-    view.style.opacity = String(1 - Math.min(dx / innerWidth, 1) * .5);
+    const dt = e.timeStamp - lastT;
+    if (dt > 0) speed = 0.7 * speed + 0.3 * ((cx - lastX) / dt);
+    lastX = cx; lastT = e.timeStamp;
+    dx = Math.max(0, x);  // левее начального места экран не уходит
+    paint(dx);
   }, { passive: true });
   document.addEventListener('touchend', () => {
     if (!on || !drag) { on = false; return; }
-    on = false;
-    const back = view.querySelector('a.back');
-    if (dx > Math.min(100, innerWidth * .28) && back) {
-      view.style.transition = 'transform .18s ease, opacity .18s ease';
-      view.style.transform = `translateX(${innerWidth}px)`; view.style.opacity = '0';
-      setTimeout(() => back.click(), 170);  // экран вернётся на место в route()
-    } else reset(true);
+    on = drag = false;
+    const back = backLink();
+    // Дотянул дальше трети или быстро смахнул вправо — уходим назад; иначе экран возвращается
+    if (back && (dx > innerWidth * .35 || (speed > .45 && dx > 30))) {
+      paint(innerWidth, .22);
+      setTimeout(() => back.click(), 220);  // route() отрисует прошлый экран и уберёт слой
+    } else cancel();
   });
-  document.addEventListener('touchcancel', () => { if (drag) reset(true); on = drag = false; });
+  document.addEventListener('touchcancel', () => { if (drag) { on = drag = false; cancel(); } on = false; });
 }
 
 db.get('sound').then((v) => setSound(v !== false));

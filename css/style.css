@@ -934,3 +934,20 @@ a.plan-row:active, .lib-row:active { background: rgba(255, 255, 255, .06); }
 /* Покачивание поменьше, чтобы рога не вылезали за плитку */
 @keyframes float-sm { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-2px); } }
 .plan-ic .ic.ex-ic { width: 42px; height: 42px; }
+
+/* ===== Смахивание назад ===== */
+/* Страница не уезжает вбок, когда экран сдвинут пальцем */
+html { overflow-x: hidden; overscroll-behavior-x: none; }
+body { touch-action: pan-y pinch-zoom; }
+/* Прошлый экран лежит под текущим */
+.swipe-under { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; will-change: transform; }
+.swipe-under .view, .swipe-under .view * { animation: none !important; transition: none !important; }
+.swipe-under .rise { opacity: 1; }
+.swipe-dim { position: absolute; inset: 0; background: rgba(0, 0, 0, .45); }
+/* Текущий экран во время жеста — непрозрачный лист с тенью слева */
+.view.swiping {
+  background: var(--bg);
+  min-height: 100dvh;
+  box-shadow: -12px 0 32px rgba(0, 0, 0, .55);
+  will-change: transform;
+}
