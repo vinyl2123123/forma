@@ -728,9 +728,10 @@ a.plan-row:active, .lib-row:active { background: rgba(255, 255, 255, .06); }
 .cmp-pick { margin-bottom: 6px; }
 .cmp-pick label { display: block; }
 .cmp-pick small { color: var(--muted); font-size: 13px; }
-.slider { --p: 50%; position: relative; width: 100%; border-radius: 26px; overflow: hidden; margin-top: 4px; background: var(--raised); touch-action: pan-y; cursor: ew-resize; border: 1px solid var(--glass-border); }
+.slider { --p: 50%; position: relative; width: 100%; border-radius: 26px; overflow: hidden; margin: 4px 0 14px; background: var(--raised); touch-action: pan-y; border: 1px solid var(--glass-border); }
 .slider img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .slider .s-b { clip-path: inset(0 0 0 var(--p)); }
+.slider .s-line span { cursor: ew-resize; touch-action: none; }
 .s-line { position: absolute; top: 0; bottom: 0; left: var(--p); width: 3px; margin-left: -1.5px; background: rgba(255, 255, 255, .9); box-shadow: 0 0 12px rgba(168, 85, 247, .9); }
 .s-line span {
   position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);

@@ -387,8 +387,23 @@ async function comparePart(profile, mode = 'slider') {
         const r = s.getBoundingClientRect();
         s.style.setProperty('--p', `${Math.max(0, Math.min(100, ((x - r.left) / r.width) * 100))}%`);
       };
-      s.addEventListener('pointerdown', (e) => { s.setPointerCapture(e.pointerId); move(e.clientX); });
-      s.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'touch') move(e.clientX); });
+      // Двигаем только за круглую ручку в центре линии (с запасом под палец), а не тапом в любое место фото
+      let grab = null;
+      const onHandle = (e) => {
+        const r = s.querySelector('.s-line span').getBoundingClientRect();
+        return Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) <= Math.max(r.width, 44) / 2 + 12;
+      };
+      s.addEventListener('pointerdown', (e) => {
+        if (!onHandle(e)) return;
+        const r = s.querySelector('.s-line').getBoundingClientRect();
+        grab = e.clientX - (r.left + r.width / 2);  // чтобы ручка не прыгала под палец
+        s.setPointerCapture(e.pointerId);
+        s.classList.add('grab');
+      });
+      s.addEventListener('pointermove', (e) => { if (grab != null) move(e.clientX - grab); });
+      const drop = () => { grab = null; s.classList.remove('grab'); };
+      s.addEventListener('pointerup', drop);
+      s.addEventListener('pointercancel', drop);
     }
   };
   draw();
