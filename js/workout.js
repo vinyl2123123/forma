@@ -8,7 +8,7 @@ import {
 } from './program.js';
 import {
   view, esc, plural, amount, unit, toast, stagger, fullscreen, ringHtml, setRing, stepperHtml,
-  bindStepper, unlockAudio, keepAwake, startTimer, confetti, countUp, beep, icon, mascot,
+  bindStepper, unlockAudio, keepAwake, startTimer, confetti, countUp, beep, icon, mascot, getReady,
 } from './ui.js';
 import { recordsOf, newRecords } from './stats.js';
 import { markDone } from './reminders.js';
@@ -386,8 +386,8 @@ async function setStep(s) {
   }
 
   // Упражнение на время
-  view.querySelector('#start').onclick = () => {
-    unlockAudio();
+  view.querySelector('#start').onclick = () => { unlockAudio(); getReady(go); };
+  const go = () => {
     const foot = view.querySelector('#foot');
     foot.innerHTML = `<button class="btn secondary big" id="stop">Stop early</button>`;
     const sec = view.querySelector('#sec');
@@ -654,7 +654,8 @@ export async function testScreen(profile, kind) {
     // Планка: секундомер
     const ring = view.querySelector('#timer-ring');
     setRing(ring, 0);
-    view.querySelector('#start').onclick = () => {
+    view.querySelector('#start').onclick = () => { unlockAudio(); getReady(goTest); };
+    const goTest = () => {
       const foot = view.querySelector('#foot');
       foot.innerHTML = '<button class="btn big" id="stop">■ Stop</button>';
       const sec = view.querySelector('#sec');

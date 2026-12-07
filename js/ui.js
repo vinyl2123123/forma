@@ -140,16 +140,19 @@ export function bindStepper(el, { value, step = 1, min = 0, max = 999, onChange 
 }
 
 // ===== Звук и вибрация =====
-let audio;
-// Звук на iPhone можно включить только после нажатия на кнопку — вызываем при «Начать»
+let audio, soundOn = true;
+export const setSound = (on) => { soundOn = !!on; };
+// Звук на iPhone можно включить только после нажатия на кнопку — вызываем при «Начать».
+// «ambient» — звуки смешиваются с музыкой и не ставят её на паузу (Safari 17+).
 export function unlockAudio() {
   try {
+    if (navigator.audioSession) navigator.audioSession.type = 'ambient';
     audio ??= new (window.AudioContext || window.webkitAudioContext)();
     if (audio.state === 'suspended') audio.resume();
   } catch { /* без звука */ }
 }
 export function beep(freq = 880, ms = 140, when = 0) {
-  if (!audio) return;
+  if (!audio || !soundOn) return;
   const t = audio.currentTime + when;
   const o = audio.createOscillator();
   const g = audio.createGain();
@@ -172,7 +175,11 @@ let wakeLock = null;
 export async function keepAwake(on) {
   try {
     if (on && 'wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
-    if (!on) { await wakeLock?.release(); wakeLock = null; }
+    if (!on) {
+      await wakeLock?.release(); wakeLock = null;
+      // Тренировка кончилась — отпускаем звук, чтобы не держать аудио телефона
+      setTimeout(() => { if (!wakeLock) audio?.suspend?.(); }, 2000);
+    }
   } catch { /* не поддерживается — не страшно */ }
 }
 document.addEventListener('visibilitychange', () => {
@@ -206,6 +213,32 @@ export function startTimer({ seconds, mode = 'down', onTick, onDone }) {
     stop: () => { stopped = true; return Math.floor((Date.now() - start) / 1000); },
     elapsed: () => Math.floor((Date.now() - start) / 1000),
   };
+}
+
+// «3, 2, 1, Go!» перед упражнением на время. Нажатие пропускает отсчёт.
+export function getReady(onGo) {
+  const box = document.createElement('div');
+  box.className = 'ready';
+  document.body.appendChild(box);
+  let n = 3, t;
+  const done = () => { clearTimeout(t); box.remove(); window.removeEventListener('hashchange', cancel); };
+  const cancel = () => done();
+  const step = () => {
+    if (!box.isConnected) return;
+    if (n === 0) {
+      box.innerHTML = '<b class="go">Go!</b>';
+      beep(1046, 260);
+      t = setTimeout(() => { done(); onGo(); }, 450);
+      return;
+    }
+    box.innerHTML = `<b>${n}</b>`;
+    beep(660, 110);
+    n--;
+    t = setTimeout(step, 800);
+  };
+  box.onclick = () => { done(); onGo(); };
+  window.addEventListener('hashchange', cancel);
+  step();
 }
 
 // Праздничные конфетти в конце тренировки

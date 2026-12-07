@@ -888,7 +888,7 @@ a.plan-row:active, .lib-row:active { background: rgba(255, 255, 255, .06); }
 .wrap-photos figcaption { margin-top: 4px; color: var(--muted); font-size: 12px; text-align: center; }
 
 /* Достижения */
-.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 16px; }
 .row2 .note { margin: 0; align-items: center; font-size: 14px; line-height: 1.3; }
 .achv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .achv { position: relative; border-radius: 20px; padding: 14px 12px 12px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 3px; }
@@ -917,3 +917,9 @@ a.plan-row:active, .lib-row:active { background: rgba(255, 255, 255, .06); }
 .wrap-achv div { width: 72px; text-align: center; }
 .wrap-achv .ic { width: 40px; height: 40px; }
 .wrap-achv small { display: block; color: var(--muted); font-size: 11px; line-height: 1.2; margin-top: 2px; }
+
+/* «3, 2, 1, Go!» перед упражнением на время */
+.ready { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: rgba(8, 4, 18, .55); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); cursor: pointer; }
+.ready b { font-size: 140px; font-weight: 900; letter-spacing: -.04em; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; animation: ready-pop .8s var(--ease) both; }
+.ready b.go { font-size: 96px; }
+@keyframes ready-pop { from { transform: scale(1.6); opacity: 0; } 30% { opacity: 1; } to { transform: scale(.9); opacity: .85; } }

@@ -3,7 +3,7 @@
 import { db, askPersistentStorage, today } from './db.js';
 import { nutritionScreen } from './nutrition.js';
 import { byDay, streaks, activityHtml, bindActivity, demoWorkouts, dateKey, recoveryDays } from './activity.js';
-import { view, tabbar, esc, plural, toast, countUp, stagger, fullscreen, icon, mascot } from './ui.js';
+import { view, tabbar, esc, plural, toast, countUp, stagger, fullscreen, icon, mascot, setSound } from './ui.js';
 import { workoutHome, testScreen, exerciseScreen, addExerciseScreen, stopTimers, startMorning } from './workout.js';
 import { MORNING } from './exercises.js';
 import { getProgress, getTests, allExercises, buildPlan, getCheckin, FOCUS } from './program.js';
@@ -508,10 +508,20 @@ async function settingsHtml() {
   const link = await rem.shortcutUrl();
   const wake = await rem.wakeUrl();
   const wdata = await rem.widgetUrl();
+  const sound = (await db.get('sound')) !== false;
   const steps = await rem.cachedSteps();
   const last = await db.get('lastBackup');
   const lastText = last ? new Date(last).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Never';
   return `
+    <h2 id="sound">Workout</h2>
+    <section class="card glass set-card">
+      <div class="rm-head">
+        ${icon('bell')}
+        <div class="rm-title"><b>Sounds</b><small>3-2-1 countdown, mixes with your music</small></div>
+        <label class="switch" aria-label="Workout sounds"><input type="checkbox" id="snd-on" ${sound ? 'checked' : ''}><i></i></label>
+      </div>
+    </section>
+
     <h2 id="reminders">Reminders</h2>
     <section class="card glass set-card">
       <div class="rm-head">
@@ -655,6 +665,7 @@ function bindSettings() {
     try { await navigator.clipboard.writeText(widgetScript(await rem.widgetUrl())); toast('Script copied ✓'); }
     catch { toast('Couldn’t copy — try again'); }
   });
+  $('#snd-on').onchange = async (e) => { setSound(e.target.checked); await db.set('sound', e.target.checked); };
   $('#wk-copy')?.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText($('#wk-link').textContent); toast('Copied ✓'); }
     catch { getSelection().selectAllChildren($('#wk-link')); toast('Select and copy the link'); }
@@ -736,6 +747,7 @@ async function route() {
 }
 
 window.addEventListener('hashchange', route);
+db.get('sound').then((v) => setSound(v !== false));
 loadAvatar().then(route);
 
 // Включаем офлайн-режим
