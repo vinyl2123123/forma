@@ -47,6 +47,7 @@ async function records() {
   view.innerHTML = `
     <h1>Progress</h1>
     ${segHtml('records')}
+    <a class="note glass link" href="#wrap">${icon('chart')}<span><b>Wraps</b> — your week, month and year ›</span></a>
     <section class="rec big glass">
       ${mascot(r.streak > 0 ? 'streak' : 'sleep', r.streak > 0 ? 'proud' : 'sleepy', 'm-md')}
       <div><b class="num grad-text" data-n="${r.streak}">0</b><small>${plural(r.streak, 'day')} in a row right now</small></div>

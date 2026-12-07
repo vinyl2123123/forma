@@ -8,6 +8,7 @@ import { workoutHome, testScreen, exerciseScreen, addExerciseScreen, stopTimers,
 import { MORNING } from './exercises.js';
 import { getProgress, getTests, allExercises, buildPlan, getCheckin, FOCUS } from './program.js';
 import { progressScreen, releasePhotos, compressImage } from './progress.js';
+import { wrapScreen, readyWrap } from './wrap.js';
 import * as rem from './reminders.js';
 import { saveBackup, restoreBackup, backupDue } from './backup.js';
 
@@ -220,8 +221,8 @@ const screens = {
     const year = String(now.getFullYear()).slice(2);
     const R = 44, C = 2 * Math.PI * R;
 
-    const [progress, tests, current, steps, needBackup] = await Promise.all([
-      getProgress(), getTests(), db.get('current'), DEMO ? {} : rem.cachedSteps(), DEMO ? false : backupDue()]);
+    const [progress, tests, current, steps, needBackup, wrap] = await Promise.all([
+      getProgress(), getTests(), db.get('current'), DEMO ? {} : rem.cachedSteps(), DEMO ? false : backupDue(), DEMO ? null : readyWrap()]);
     const stepsToday = steps[today()];
     const needTest = !Object.keys(progress).length;
     let cta;
@@ -284,6 +285,7 @@ const screens = {
         ${mascot('workout', 'idle', 'm-btn')}
         <span>${cta.title}<small>${cta.sub}</small></span>
       </button>
+      ${wrap ? `<a class="note glass link" href="${wrap.href}">${icon('party')}<span><b>${wrap.title}!</b> ${esc(wrap.sub)} ›</span></a>` : ''}
       ${testDue ? `<a class="note glass link" href="#test/control">${icon('target')}<span><b>Check-up time.</b> See how much stronger you got ›</span></a>` : ''}
       ${needBackup ? `<a class="note glass link" href="#profile/backup">${icon('save')}<span><b>Backup time.</b> Save a copy of your data ›</span></a>` : ''}
 
@@ -323,6 +325,7 @@ const screens = {
   addex: () => addExerciseScreen(),
 
   progress: (p, arg) => progressScreen(p, arg),
+  wrap: (p, arg) => wrapScreen(p, arg),
 
   nutrition: (p) => nutritionScreen(p),
 
@@ -719,7 +722,7 @@ async function route() {
   releasePhotos();
   const [name, arg] = location.hash.slice(1).split('/');
   const screen = screens[name] ? name : 'today';
-  const tab = TABS.includes(screen) ? screen : ['remind', 'morning'].includes(screen) ? 'today' : 'workout';
+  const tab = TABS.includes(screen) ? screen : ['remind', 'morning'].includes(screen) ? 'today' : screen === 'wrap' ? 'progress' : 'workout';
   fullscreen(false);
   tabbar.querySelectorAll('a').forEach((a) => a.classList.toggle('active', a.dataset.tab === tab));
   blob.style.transform = `translateX(${TABS.indexOf(tab) * 100}%)`;

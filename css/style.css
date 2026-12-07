@@ -862,3 +862,27 @@ a.plan-row:active, .lib-row:active { background: rgba(255, 255, 255, .06); }
 .chart-legend { position: relative; z-index: 1; display: flex; gap: 14px; margin-top: 6px; font-size: 12px; color: var(--muted); }
 .chart-legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; background: rgba(168, 85, 247, .6); }
 .chart-legend i.tr { background: #f472d0; }
+
+/* Итоги недели / месяца / года */
+.ic-lg { width: 44px; height: 44px; flex: none; }
+.wrap-nav { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 10px; margin: 14px 0 12px; text-align: center; }
+.wrap-nav a.icon-btn { display: grid; place-items: center; text-decoration: none; font-size: 22px; }
+.wrap-nav small { display: block; color: var(--muted); font-size: 13px; }
+.wrap-nav b { font-size: 20px; }
+.wrap-hero { text-align: center; padding-top: 18px; }
+.wrap-hero .mascot { margin: 0 auto; }
+.wrap-hero h2 { position: relative; z-index: 1; margin: 6px 0 2px; font-size: 26px; }
+.wrap-big { position: relative; z-index: 1; display: flex; align-items: baseline; justify-content: center; gap: 8px; }
+.wrap-big b { font-size: 76px; font-weight: 900; letter-spacing: -.04em; line-height: 1; }
+.wrap-big span { color: var(--muted); font-size: 17px; font-weight: 600; }
+.wrap-hero .hint { position: relative; z-index: 1; margin: 6px 0 0; }
+.wrap-row { display: flex; align-items: center; gap: 14px; }
+.wrap-row > div { position: relative; z-index: 1; display: flex; flex-direction: column; }
+.wrap-row small { color: var(--muted); font-size: 13px; }
+.wrap-row b { font-size: 26px; font-weight: 800; }
+.wrap-row span { color: var(--muted); font-size: 13px; }
+.wrap-row span.down { color: var(--violet-300); } .wrap-row span.up { color: #7ff0b4; }
+.wrap-photos { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.wrap-photos figure { margin: 0; }
+.wrap-photos img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 14px; display: block; }
+.wrap-photos figcaption { margin-top: 4px; color: var(--muted); font-size: 12px; text-align: center; }

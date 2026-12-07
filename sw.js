@@ -3,7 +3,7 @@
 //
 // ВАЖНО: после любого изменения файлов увеличьте номер версии ниже
 // (v1 → v2 → v3 …). Тогда телефон скачает свежие файлы.
-const CACHE_VERSION = 'forma-v33';
+const CACHE_VERSION = 'forma-v34';
 
 const FILES = [
   './',
@@ -25,6 +25,7 @@ const FILES = [
   './js/backup.js',
   './js/food.js',
   './js/widget.js',
+  './js/wrap.js',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
