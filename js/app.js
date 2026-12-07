@@ -729,6 +729,11 @@ function renderEditProfile(profile) {
 // ===== Переключение экранов =====
 // Workout помнит, докуда пролистали: открыл упражнение, вернулся — на том же месте
 let lastScreen = null, workoutY = 0;
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+// Запоминаем место постоянно, пока открыт Workout (на iPhone к моменту смены экрана прокрутка может уже сброситься)
+window.addEventListener('scroll', () => {
+  if (lastScreen === 'workout' && location.hash.slice(1).split('/')[0] === 'workout') workoutY = window.scrollY;
+}, { passive: true });
 async function route() {
   const profile = await db.get('profile');
   if (!profile) return renderOnboarding();
@@ -737,7 +742,6 @@ async function route() {
   releasePhotos();
   const [name, arg] = location.hash.slice(1).split('/');
   const screen = screens[name] ? name : 'today';
-  if (lastScreen === 'workout') workoutY = window.scrollY;
   const back = screen === 'workout' && ['ex', 'addex'].includes(lastScreen);
   lastScreen = screen;
   const tab = TABS.includes(screen) ? screen : ['remind', 'morning'].includes(screen) ? 'today' : ['wrap', 'achv'].includes(screen) ? 'progress' : 'workout';
@@ -746,12 +750,57 @@ async function route() {
   blob.style.transform = `translateX(${TABS.indexOf(tab) * 100}%)`;
 
   await screens[screen](profile, arg);
+  view.style.transition = view.style.transform = view.style.opacity = '';  // после смахивания назад
   window.scrollTo(0, back ? workoutY : 0);
+  if (back) requestAnimationFrame(() => window.scrollTo(0, workoutY));
   // Новые достижения (вес, фото, еда и т.д.) — показываем при переходе между экранах, но не посреди тренировки
   if (!DEMO && !(screen === 'workout' && (await db.get('current')))) checkAndShow().catch(() => {});
 }
 
 window.addEventListener('hashchange', route);
+
+// Смахнуть вправо — назад (на экранах со стрелкой «‹», например упражнение)
+{
+  let sx = 0, sy = 0, dx = 0, on = false, drag = false;
+  const SKIP = 'input, textarea, select, canvas, button, .stepper, .ht-steps, [data-noswipe]';
+  const scrollsX = (el) => {
+    for (; el && el !== document.body; el = el.parentElement) if (el.scrollWidth > el.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true;
+    return false;
+  };
+  const reset = (animate) => {
+    view.style.transition = animate ? 'transform .25s ease, opacity .25s ease' : '';
+    view.style.transform = ''; view.style.opacity = '';
+  };
+  document.addEventListener('touchstart', (e) => {
+    on = drag = false; dx = 0;
+    if (e.touches.length !== 1 || !view.querySelector('a.back') || e.target.closest(SKIP) || scrollsX(e.target)) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; on = true;
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (!on) return;
+    const x = e.touches[0].clientX - sx, y = e.touches[0].clientY - sy;
+    if (!drag) {
+      if (Math.abs(y) > 10 && Math.abs(y) > Math.abs(x)) { on = false; return; }  // листает вверх-вниз
+      if (x > 12 && x > Math.abs(y) * 1.5) drag = true; else return;
+    }
+    dx = Math.max(0, x);
+    view.style.transition = 'none';
+    view.style.transform = `translateX(${dx}px)`;
+    view.style.opacity = String(1 - Math.min(dx / innerWidth, 1) * .5);
+  }, { passive: true });
+  document.addEventListener('touchend', () => {
+    if (!on || !drag) { on = false; return; }
+    on = false;
+    const back = view.querySelector('a.back');
+    if (dx > Math.min(100, innerWidth * .28) && back) {
+      view.style.transition = 'transform .18s ease, opacity .18s ease';
+      view.style.transform = `translateX(${innerWidth}px)`; view.style.opacity = '0';
+      setTimeout(() => back.click(), 170);  // экран вернётся на место в route()
+    } else reset(true);
+  });
+  document.addEventListener('touchcancel', () => { if (drag) reset(true); on = drag = false; });
+}
+
 db.get('sound').then((v) => setSound(v !== false));
 loadAvatar().then(route);
 
