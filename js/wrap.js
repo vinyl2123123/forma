@@ -7,6 +7,7 @@ import { allExercises, getTests } from './program.js';
 import { calcNutrition } from './nutrition.js';
 import { dailyTotals, verdict } from './food.js';
 import { cachedSteps } from './reminders.js';
+import { unlockedBetween } from './achievements.js';
 
 const DAY = 864e5;
 const day = (k) => new Date(k + 'T12:00');
@@ -125,7 +126,7 @@ async function compute(per, profile) {
   return {
     count: real.length, days, recovery, minutes, reps, secs, top, records, streak, favDay, weight, food,
     steps: st.length ? { sum: stepsSum, avg: stepsSum / st.length, best: bestStep } : null,
-    photos: ph, prevCount,
+    photos: ph, prevCount, achv: await unlockedBetween(per.from, per.to),
   };
 }
 
@@ -199,6 +200,11 @@ export async function wrapScreen(profile, arg) {
       ${d.records.map((r) => `<div class="lib-row"><span class="plan-ic">${icon(r.icon)}</span>
         <div><b>${esc(r.name)}</b><small>${r.from} → ${r.to}${r.type === 'time' ? ' sec' : ''}</small></div>
         <span class="plan-amount num up">+${r.to - r.from}</span></div>`).join('')}
+    </section>` : ''}
+
+    ${d.achv.length ? `<section class="card glass">
+      <div class="card-title"><b>Achievements</b><span>${d.achv.length}</span></div>
+      <div class="wrap-achv">${d.achv.map((a) => `<div>${icon(a.icon)}<small>${esc(a.title)}</small></div>`).join('')}</div>
     </section>` : ''}
 
     ${d.weight ? `<section class="card glass wrap-row">

@@ -9,6 +9,7 @@ import { MORNING } from './exercises.js';
 import { getProgress, getTests, allExercises, buildPlan, getCheckin, FOCUS } from './program.js';
 import { progressScreen, releasePhotos, compressImage } from './progress.js';
 import { wrapScreen, readyWrap } from './wrap.js';
+import { achievementsScreen, checkAndShow } from './achievements.js';
 import * as rem from './reminders.js';
 import { saveBackup, restoreBackup, backupDue } from './backup.js';
 
@@ -326,6 +327,7 @@ const screens = {
 
   progress: (p, arg) => progressScreen(p, arg),
   wrap: (p, arg) => wrapScreen(p, arg),
+  achv: () => achievementsScreen(),
 
   nutrition: (p) => nutritionScreen(p),
 
@@ -722,13 +724,15 @@ async function route() {
   releasePhotos();
   const [name, arg] = location.hash.slice(1).split('/');
   const screen = screens[name] ? name : 'today';
-  const tab = TABS.includes(screen) ? screen : ['remind', 'morning'].includes(screen) ? 'today' : screen === 'wrap' ? 'progress' : 'workout';
+  const tab = TABS.includes(screen) ? screen : ['remind', 'morning'].includes(screen) ? 'today' : ['wrap', 'achv'].includes(screen) ? 'progress' : 'workout';
   fullscreen(false);
   tabbar.querySelectorAll('a').forEach((a) => a.classList.toggle('active', a.dataset.tab === tab));
   blob.style.transform = `translateX(${TABS.indexOf(tab) * 100}%)`;
 
   await screens[screen](profile, arg);
   window.scrollTo(0, 0);
+  // Новые достижения (вес, фото, еда и т.д.) — показываем при переходе между экранах, но не посреди тренировки
+  if (!DEMO && !(screen === 'workout' && (await db.get('current')))) checkAndShow().catch(() => {});
 }
 
 window.addEventListener('hashchange', route);

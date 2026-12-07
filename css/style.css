@@ -886,3 +886,34 @@ a.plan-row:active, .lib-row:active { background: rgba(255, 255, 255, .06); }
 .wrap-photos figure { margin: 0; }
 .wrap-photos img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 14px; display: block; }
 .wrap-photos figcaption { margin-top: 4px; color: var(--muted); font-size: 12px; text-align: center; }
+
+/* Достижения */
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.row2 .note { margin: 0; align-items: center; font-size: 14px; line-height: 1.3; }
+.achv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.achv { position: relative; border-radius: 20px; padding: 14px 12px 12px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.achv > * { position: relative; z-index: 1; }
+.achv-ic { width: 58px; height: 58px; display: grid; place-items: center; margin-bottom: 4px; }
+.achv-ic .ic { width: 50px; height: 50px; }
+.achv:not(.on) .achv-ic { filter: grayscale(1); opacity: .35; }
+.achv.on .achv-ic { filter: drop-shadow(0 0 12px rgba(244, 114, 208, .55)); }
+.achv b { font-size: 15px; }
+.achv small { color: var(--muted); font-size: 12px; line-height: 1.3; }
+.achv em { font-style: normal; color: var(--muted); font-size: 11px; margin-top: 4px; }
+.achv.on em { color: var(--violet-300); }
+.achv-bar { width: 80%; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .08); overflow: hidden; margin-top: 6px; }
+.achv-bar i { display: block; height: 100%; background: var(--grad); border-radius: 3px; }
+.achv-pop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px; background: rgba(8, 4, 18, .6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fade .25s both; }
+.achv-pop.out { opacity: 0; transition: opacity .25s; }
+.achv-card { width: min(320px, 100%); border-radius: 28px; padding: 22px 20px 18px; text-align: center; animation: pop-in .5s var(--ease) both; }
+.achv-card > * { position: relative; z-index: 1; }
+.achv-card small { color: var(--violet-300); font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.achv-badge { width: 110px; height: 110px; margin: 12px auto 6px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle, rgba(244, 114, 208, .3), transparent 70%); }
+.achv-badge .ic { width: 80px; height: 80px; animation: float 3s ease-in-out infinite; }
+.achv-card b { display: block; font-size: 24px; font-weight: 800; }
+.achv-card p { color: var(--muted); margin: 4px 0 16px; }
+@keyframes pop-in { from { transform: scale(.8); opacity: 0; } }
+.wrap-achv { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 12px; }
+.wrap-achv div { width: 72px; text-align: center; }
+.wrap-achv .ic { width: 40px; height: 40px; }
+.wrap-achv small { display: block; color: var(--muted); font-size: 11px; line-height: 1.2; margin-top: 2px; }

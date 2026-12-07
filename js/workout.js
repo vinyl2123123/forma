@@ -553,6 +553,7 @@ async function finishStep(s) {
     keepAwake(false);
     markDone(); // сегодня больше не напоминать (не ждём ответа сервера)
     showChanges(changes, records);
+    setTimeout(() => import('./achievements.js').then((m) => m.checkAndShow()), 1600); // новые значки
   };
 }
 

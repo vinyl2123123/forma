@@ -43,11 +43,15 @@ export async function progressScreen(profile, arg) {
 async function records() {
   const workouts = await db.all('workouts');
   const r = recordsOf(workouts, await allExercises(), await getTests());
+  const ac = await (await import('./achievements.js')).achvCount();
   const plank = r.best.plank?.value ?? 0;
   view.innerHTML = `
     <h1>Progress</h1>
     ${segHtml('records')}
-    <a class="note glass link" href="#wrap">${icon('chart')}<span><b>Wraps</b> — your week, month and year ›</span></a>
+    <div class="row2">
+      <a class="note glass link" href="#wrap">${icon('chart')}<span><b>Wraps</b><br>week · month · year ›</span></a>
+      <a class="note glass link" href="#achv">${icon('trophy')}<span><b>Achievements</b><br>${ac.got} of ${ac.all} ›</span></a>
+    </div>
     <section class="rec big glass">
       ${mascot(r.streak > 0 ? 'streak' : 'sleep', r.streak > 0 ? 'proud' : 'sleepy', 'm-md')}
       <div><b class="num grad-text" data-n="${r.streak}">0</b><small>${plural(r.streak, 'day')} in a row right now</small></div>
