@@ -40,6 +40,8 @@ export function periodOf(kind, key) {
 }
 
 const NOUN = { week: 'week', month: 'month', year: 'year' };
+// День, когда появилось приложение: раньше итогов нет — дальше назад не листаем
+const APP_START = '2026-12-03';
 
 // Все цифры за период
 async function compute(per, profile) {
@@ -147,7 +149,9 @@ const urlOf = (blob) => { const u = URL.createObjectURL(blob); photoUrls.push(u)
 export async function wrapScreen(profile, arg) {
   release();
   const [kind = 'week', key] = (arg ?? '').split(':');
-  const per = periodOf(['week', 'month', 'year'].includes(kind) ? kind : 'week', key || undefined);
+  let per = periodOf(['week', 'month', 'year'].includes(kind) ? kind : 'week', key || undefined);
+  if (per.to < APP_START) per = periodOf(per.kind, per.kind === 'month' ? APP_START.slice(0, 7) : per.kind === 'year' ? APP_START.slice(0, 4) : APP_START);
+  const first = per.from <= APP_START;
   const isNow = today() >= per.from && today() <= per.to;
   const future = per.from > today();
   // Открыли итоги — карточка на главном больше не нужна
@@ -165,7 +169,8 @@ export async function wrapScreen(profile, arg) {
     <a class="back" href="#progress">‹ Progress</a>
     <nav class="seg glass" style="--n:3"><i class="seg-blob" style="transform:translateX(${segI * 100}%)"></i>${tabs}</nav>
     <div class="wrap-nav">
-      <a class="icon-btn glass" href="#wrap/${per.kind}:${per.prev}" aria-label="Previous ${NOUN[per.kind]}">‹</a>
+      ${first ? '<span class="icon-btn" aria-hidden="true"></span>'
+        : `<a class="icon-btn glass" href="#wrap/${per.kind}:${per.prev}" aria-label="Previous ${NOUN[per.kind]}">‹</a>`}
       <div><small>${isNow ? `This ${NOUN[per.kind]} so far` : `Your ${NOUN[per.kind]}`}</small><b>${esc(per.title)}</b></div>
       ${isNow || future ? '<span class="icon-btn" aria-hidden="true"></span>'
         : `<a class="icon-btn glass" href="#wrap/${per.kind}:${per.next}" aria-label="Next ${NOUN[per.kind]}">›</a>`}
