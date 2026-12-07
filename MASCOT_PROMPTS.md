@@ -299,7 +299,7 @@ Use the attached dragon as the exact character reference: same chibi proportions
 
 ## У11. `icons/ex-burpee.png` — Бёрпи
 ```
-Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Take only the character design from the reference, not its pose. Jumps up high with both arms raised overhead, wings spread, small motion lines below, energetic face. Tiny emote icon: chibi sticker style, bold readable silhouette, simple side view, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
+Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Take only the character design from the reference, not its pose. Front view, a star jump in mid-air: both arms stretched up and out to the sides in a wide V, both legs stretched down and out to the sides in a wide upside-down V, so the whole body makes a big X like a five-pointed star with the head on top. Limbs straight and spread far apart, not bent, not tucked. Wings open behind, a small shadow on the ground below to show it is in the air, energetic happy face. Tiny emote icon: chibi sticker style, bold readable silhouette, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
 ```
 
 ## У12. `icons/ex-jack.png` — Джампинг-джек
