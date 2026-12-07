@@ -6,8 +6,12 @@ from PIL import Image, ImageFilter
 from scipy import ndimage
 
 src, a, b, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
-mirror = len(sys.argv) > 5 and sys.argv[5] == 'mirror'
-tmp = os.path.join(os.path.dirname(out) or '.', '_frames')
+extra = sys.argv[5:]
+mirror = 'mirror' in extra
+LIGHT = next((int(x[6:]) for x in extra if x.startswith('light=')), 150)
+GRAY = next((int(x[5:]) for x in extra if x.startswith('gray=')), 20)
+hold = next((int(x[5:]) for x in extra if x.startswith('hold=')), 6)
+tmp = os.path.join(os.path.dirname(out) or '.', '_frames_' + os.path.basename(out))
 shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
 subprocess.run(['ffmpeg', '-v', 'error', '-i', src, '-start_number', '0', os.path.join(tmp, '%03d.png')], check=True)
 files = sorted(glob.glob(os.path.join(tmp, '*.png')))[a:b + 1]
@@ -19,7 +23,10 @@ for p in files:
     border = np.concatenate([im[:8].reshape(-1, 3), im[-8:].reshape(-1, 3), im[:, :8].reshape(-1, 3), im[:, -8:].reshape(-1, 3)])
     bg = np.median(border, 0)
     dist = np.abs(im - bg).max(2)
-    near = dist < 28
+    # Фон: близко к цвету края ИЛИ светлый серый без цвета (клетка, пол, тень). Дракон тёмный, рога цветные.
+    light = im.min(2) > LIGHT
+    gray = (im.max(2) - im.min(2)) < GRAY
+    near = (dist < 28) | (light & gray)
     lab, _ = ndimage.label(near)
     edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
     back = np.isin(lab, list(edge))
@@ -61,7 +68,6 @@ for c in cut:
     canvas.paste(f, ((W - f.width) // 2, (H - f.height) // 2))
     frames.append(canvas)
 
-hold = 6
 seq = [frames[0]] * hold + frames + [frames[-1]] * hold + frames[::-1][1:-1]
 fps = 24
 seq[0].save(out, save_all=True, append_images=seq[1:], duration=round(1000 / fps), loop=0,
