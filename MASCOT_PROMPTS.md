@@ -243,70 +243,70 @@ Use the attached dragon as the exact character reference: same chibi proportions
 # Иконки упражнений (папка `assets/mascot/icons/`)
 
 Маленький дракончик делает упражнение, в том же стиле, что и `icons/stopwatch.png` (планка).
-Прикрепляйте `icons/stopwatch.png` как образец. Модель — та же, что для дракончика. Сохраняйте в «Загрузки»
+Прикрепляйте как образец `hello.png` (обычный дракончик, без упражнения). Модель — та же, что для дракончика. Сохраняйте в «Загрузки»
 в любом порядке, а мне скажите, какая какая — фон я уберу и сам разложу. Для планки берём `stopwatch.png`, рисовать не нужно.
 
 ## У1. `icons/ex-pushup.png` — Отжимания
 ```
-Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Does a push-up on a small violet yoga mat, body straight, chest close to the mat, determined cute face. Tiny emote icon: chibi sticker style, bold readable silhouette, simple side view, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
+Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Take only the character design from the reference, not its pose. Does a push-up on a small violet yoga mat: arms straight, paws under the shoulders, body and tail in one straight line from head to feet, side view, determined cute face. Tiny emote icon: chibi sticker style, bold readable silhouette, simple side view, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
 ```
 
 ## У2. `icons/ex-dip.png` — Отжимания от стула
 ```
-Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Does a triceps dip with its back to a small wooden chair, hands on the chair edge, elbows bent, legs forward, focused face. Tiny emote icon: chibi sticker style, bold readable silhouette, simple side view, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
+Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Take only the character design from the reference, not its pose. Does a triceps dip with its back to a small wooden chair, hands on the chair edge, elbows bent, legs forward, focused face. Tiny emote icon: chibi sticker style, bold readable silhouette, simple side view, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
 ```
 
 ## У3. `icons/ex-squat.png` — Приседания
 ```
-Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Does a deep squat with both arms stretched forward, hips back, proud happy face. Tiny emote icon: chibi sticker style, bold readable silhouette, simple side view, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
+Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Take only the character design from the reference, not its pose. Does a deep squat with both arms stretched forward, hips back, proud happy face. Tiny emote icon: chibi sticker style, bold readable silhouette, simple side view, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
 ```
 
 ## У4. `icons/ex-lunge.png` — Выпады
 ```
-Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Does a forward lunge, front knee bent, back knee near the floor, hands on hips, confident face. Tiny emote icon: chibi sticker style, bold readable silhouette, simple side view, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
+Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Take only the character design from the reference, not its pose. Does a forward lunge, front knee bent, back knee near the floor, hands on hips, confident face. Tiny emote icon: chibi sticker style, bold readable silhouette, simple side view, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
 ```
 
 ## У5. `icons/ex-bridge.png` — Ягодичный мост
 ```
-Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Lies on its back on a small violet yoga mat and lifts its hips up into a glute bridge, knees bent, cheeky face. Tiny emote icon: chibi sticker style, bold readable silhouette, simple side view, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
+Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Take only the character design from the reference, not its pose. Lies on its back on a small violet yoga mat and lifts its hips up into a glute bridge, knees bent, cheeky face. Tiny emote icon: chibi sticker style, bold readable silhouette, simple side view, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
 ```
 
 ## У6. `icons/ex-calf.png` — Подъёмы на носки
 ```
-Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Stands tall up on its tiptoes with arms slightly out for balance, little motion lines under its feet, happy face. Tiny emote icon: chibi sticker style, bold readable silhouette, simple side view, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
+Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Take only the character design from the reference, not its pose. Stands tall up on its tiptoes with arms slightly out for balance, little motion lines under its feet, happy face. Tiny emote icon: chibi sticker style, bold readable silhouette, simple side view, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
 ```
 
 ## У7. `icons/ex-sideplank.png` — Боковая планка
 ```
-Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Holds a side plank on one elbow on a small violet yoga mat, body straight, the other paw on its hip, focused face. Tiny emote icon: chibi sticker style, bold readable silhouette, simple side view, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
+Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Take only the character design from the reference, not its pose. Holds a side plank on one elbow on a small violet yoga mat, body straight, the other paw on its hip, focused face. Tiny emote icon: chibi sticker style, bold readable silhouette, simple side view, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
 ```
 
 ## У8. `icons/ex-crunch.png` — Скручивания
 ```
-Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Lies on a small violet yoga mat doing a crunch, paws behind its head, shoulders lifted, knees bent, effort face. Tiny emote icon: chibi sticker style, bold readable silhouette, simple side view, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
+Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Take only the character design from the reference, not its pose. Lies on a small violet yoga mat doing a crunch, paws behind its head, shoulders lifted, knees bent, effort face. Tiny emote icon: chibi sticker style, bold readable silhouette, simple side view, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
 ```
 
 ## У9. `icons/ex-legraise.png` — Подъёмы ног
 ```
-Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Lies on its back on a small violet yoga mat and lifts both straight legs up, paws flat on the mat, strained cute face. Tiny emote icon: chibi sticker style, bold readable silhouette, simple side view, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
+Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Take only the character design from the reference, not its pose. Lies on its back on a small violet yoga mat and lifts both straight legs up, paws flat on the mat, strained cute face. Tiny emote icon: chibi sticker style, bold readable silhouette, simple side view, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
 ```
 
 ## У10. `icons/ex-superman.png` — Супермен
 ```
-Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Lies on its belly on a small violet yoga mat with arms stretched forward and legs lifted like a flying superhero, wings spread, joyful face. Tiny emote icon: chibi sticker style, bold readable silhouette, simple side view, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
+Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Take only the character design from the reference, not its pose. Lies on its belly on a small violet yoga mat with arms stretched forward and legs lifted like a flying superhero, wings spread, joyful face. Tiny emote icon: chibi sticker style, bold readable silhouette, simple side view, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
 ```
 
 ## У11. `icons/ex-burpee.png` — Бёрпи
 ```
-Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Jumps up high with both arms raised overhead, wings spread, small motion lines below, energetic face. Tiny emote icon: chibi sticker style, bold readable silhouette, simple side view, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
+Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Take only the character design from the reference, not its pose. Jumps up high with both arms raised overhead, wings spread, small motion lines below, energetic face. Tiny emote icon: chibi sticker style, bold readable silhouette, simple side view, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
 ```
 
 ## У12. `icons/ex-jack.png` — Джампинг-джек
 ```
-Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Does a jumping jack, front view, arms up overhead and legs spread wide in mid-air, big smile. Tiny emote icon: chibi sticker style, bold readable silhouette, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
+Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Take only the character design from the reference, not its pose. Does a jumping jack, front view, arms up overhead and legs spread wide in mid-air, big smile. Tiny emote icon: chibi sticker style, bold readable silhouette, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
 ```
 
 ## У13. `icons/ex-climber.png` — Скалолаз
 ```
-Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Does a mountain climber on a small violet yoga mat: plank position with one knee pulled to its chest, speedy motion lines, determined face. Tiny emote icon: chibi sticker style, bold readable silhouette, simple side view, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
+Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Take only the character design from the reference, not its pose. Does a mountain climber on a small violet yoga mat: plank position with one knee pulled to its chest, speedy motion lines, determined face. Tiny emote icon: chibi sticker style, bold readable silhouette, simple side view, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
 ```
