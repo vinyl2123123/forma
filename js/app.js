@@ -727,6 +727,8 @@ function renderEditProfile(profile) {
 }
 
 // ===== Переключение экранов =====
+// Workout помнит, докуда пролистали: открыл упражнение, вернулся — на том же месте
+let lastScreen = null, workoutY = 0;
 async function route() {
   const profile = await db.get('profile');
   if (!profile) return renderOnboarding();
@@ -735,13 +737,16 @@ async function route() {
   releasePhotos();
   const [name, arg] = location.hash.slice(1).split('/');
   const screen = screens[name] ? name : 'today';
+  if (lastScreen === 'workout') workoutY = window.scrollY;
+  const back = screen === 'workout' && ['ex', 'addex'].includes(lastScreen);
+  lastScreen = screen;
   const tab = TABS.includes(screen) ? screen : ['remind', 'morning'].includes(screen) ? 'today' : ['wrap', 'achv'].includes(screen) ? 'progress' : 'workout';
   fullscreen(false);
   tabbar.querySelectorAll('a').forEach((a) => a.classList.toggle('active', a.dataset.tab === tab));
   blob.style.transform = `translateX(${TABS.indexOf(tab) * 100}%)`;
 
   await screens[screen](profile, arg);
-  window.scrollTo(0, 0);
+  window.scrollTo(0, back ? workoutY : 0);
   // Новые достижения (вес, фото, еда и т.д.) — показываем при переходе между экранах, но не посреди тренировки
   if (!DEMO && !(screen === 'workout' && (await db.get('current')))) checkAndShow().catch(() => {});
 }

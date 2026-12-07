@@ -81,7 +81,7 @@ for c in cut:
 
 seq = frames if loop else [frames[0]] * hold + frames + [frames[-1]] * hold + frames[::-1][1:-1]
 fps = 24
-SPEED = 1.2  # чуть быстрее, чем в видео
+SPEED = next((float(x[6:]) for x in extra if x.startswith('speed=')), 1.2)  # чуть быстрее, чем в видео
 seq[0].save(out, save_all=True, append_images=seq[1:], duration=round(1000 / (fps * SPEED)), loop=0,
             quality=80, method=4, lossless=False, disposal=2, background=(0, 0, 0, 0))
 seq[len(seq) // 3].save(out.replace('.webp', '-peek.png'))
