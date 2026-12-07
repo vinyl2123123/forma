@@ -299,12 +299,12 @@ Use the attached dragon as the exact character reference: same chibi proportions
 
 ## У11. `icons/ex-burpee.png` — Бёрпи
 ```
-Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Take only the character design from the reference, not its pose. Front view, a star jump in mid-air: both arms stretched up and out to the sides in a wide V, both legs stretched down and out to the sides in a wide upside-down V, so the whole body makes a big X like a five-pointed star with the head on top. Limbs straight and spread far apart, not bent, not tucked. Wings open behind, a small shadow on the ground below to show it is in the air, energetic happy face. Tiny emote icon: chibi sticker style, bold readable silhouette, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
+Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Take only the character design from the reference, not its pose. Strict side view, the bottom of a burpee on a small violet yoga mat: the baby dragon drops flat onto its belly with its chest on the mat, paws pressed on the mat next to its chest, short legs stretched straight back, a big curved dotted arrow rising from its back up into the air to show it will jump up next, two sweat drops, tired but determined face. Tiny emote icon: chibi sticker style, bold readable silhouette, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
 ```
 
 ## У12. `icons/ex-jack.png` — Джампинг-джек
 ```
-Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Take only the character design from the reference, not its pose. Does a jumping jack, front view, arms up overhead and legs spread wide in mid-air, big smile. Tiny emote icon: chibi sticker style, bold readable silhouette, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
+Use the attached dragon as the exact character reference: same chibi proportions, black body, ivory-beige horns, eyes, wings and outline style. Take only the character design from the reference, not its pose. Front view, a star jump in mid-air: both arms stretched up and out to the sides in a wide V, both legs stretched down and out to the sides in a wide upside-down V, so the whole body makes a big X like a five-pointed star with the head on top. Limbs straight and spread far apart, not bent, not tucked. Wings open behind, a small shadow on the ground below to show it is in the air, energetic happy face. Tiny emote icon: chibi sticker style, bold readable silhouette, close framing, clean dark outline, centered, plain white background, no text, square 1024x1024.
 ```
 
 ## У13. `icons/ex-climber.png` — Скалолаз
