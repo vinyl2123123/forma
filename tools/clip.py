@@ -1,0 +1,66 @@
+# Из видео Flow: вырезать кусок кадров, убрать светлый фон, собрать петлю туда-обратно в анимированный WebP.
+# python clip.py video.mp4 start end out.webp [mirror]
+import sys, subprocess, os, glob, shutil
+import numpy as np
+from PIL import Image, ImageFilter
+from scipy import ndimage
+
+src, a, b, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
+mirror = len(sys.argv) > 5 and sys.argv[5] == 'mirror'
+tmp = os.path.join(os.path.dirname(out) or '.', '_frames')
+shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
+subprocess.run(['ffmpeg', '-v', 'error', '-i', src, '-start_number', '0', os.path.join(tmp, '%03d.png')], check=True)
+files = sorted(glob.glob(os.path.join(tmp, '*.png')))[a:b + 1]
+
+cut = []
+for p in files:
+    im = np.asarray(Image.open(p).convert('RGB')).astype(int)[8:-8, 8:-8]  # у видео бывают чёрные полосы по краям
+    h, w, _ = im.shape
+    border = np.concatenate([im[:8].reshape(-1, 3), im[-8:].reshape(-1, 3), im[:, :8].reshape(-1, 3), im[:, -8:].reshape(-1, 3)])
+    bg = np.median(border, 0)
+    dist = np.abs(im - bg).max(2)
+    near = dist < 28
+    lab, _ = ndimage.label(near)
+    edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    back = np.isin(lab, list(edge))
+    # Замкнутые кусочки фона (между хвостом и ногой и т.п.) — тоже прозрачные, если они не мелкие (глаза, блики)
+    sizes = ndimage.sum(np.ones_like(lab), lab, range(1, lab.max() + 1))
+    holes = [i + 1 for i, n in enumerate(sizes) if n > 300 and (i + 1) not in edge]
+    back |= np.isin(lab, holes)
+    # Мягкий край: полупрозрачность по расстоянию до фона в узкой полосе у границы
+    ring = ndimage.binary_dilation(back, iterations=2) & ~back
+    alpha = np.where(back, 0, 255).astype(float)
+    alpha[ring] = np.clip((dist[ring] - 10) / 60 * 255, 0, 255)
+    # Оставить только саму фигуру — самое большое пятно
+    lab2, n2 = ndimage.label(alpha > 40)
+    if n2 > 1:
+        big = np.argmax(ndimage.sum(np.ones_like(lab2), lab2, range(1, n2 + 1))) + 1
+        keep = ndimage.binary_dilation(lab2 == big, iterations=3)
+        alpha[~keep] = 0
+    rgba = np.dstack([im, alpha]).astype(np.uint8)
+    img = Image.fromarray(rgba, 'RGBA')
+    if mirror: img = img.transpose(Image.FLIP_LEFT_RIGHT)
+    cut.append(img)
+
+# Общая рамка по всем кадрам, холст 16:9, фигура по центру
+boxes = [c.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox() for c in cut]
+x0 = min(bx[0] for bx in boxes); y0 = min(bx[1] for bx in boxes)
+x1 = max(bx[2] for bx in boxes); y1 = max(bx[3] for bx in boxes)
+bw, bh = x1 - x0, y1 - y0
+W, H = 512, 288
+s = min(W * 0.92 / bw, H * 0.9 / bh)
+frames = []
+for c in cut:
+    f = c.crop((x0, y0, x1, y1)).resize((round(bw * s), round(bh * s)), Image.LANCZOS)
+    canvas = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    canvas.paste(f, ((W - f.width) // 2, (H - f.height) // 2))
+    frames.append(canvas)
+
+hold = 6
+seq = [frames[0]] * hold + frames + [frames[-1]] * hold + frames[::-1][1:-1]
+fps = 24
+seq[0].save(out, save_all=True, append_images=seq[1:], duration=round(1000 / fps), loop=0,
+            quality=62, method=4, lossless=False, disposal=2, background=(0, 0, 0, 0))
+seq[len(seq) // 3].save(out.replace('.webp', '-peek.png'))
+shutil.rmtree(tmp)
+print(out, len(seq), 'frames', os.path.getsize(out) // 1024, 'KB')

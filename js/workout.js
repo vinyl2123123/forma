@@ -1,6 +1,6 @@
 // Экраны вкладки «Тренировка»: план, сама тренировка, тест, список упражнений.
 import { db, today } from './db.js';
-import { GROUPS, WARMUP, WARMUP_SECONDS, TEST, LIBRARY, STRETCH, STRETCH_SECONDS, RECOVERY_PER_WEEK, MORNING, howtoCount } from './exercises.js';
+import { GROUPS, WARMUP, WARMUP_SECONDS, TEST, LIBRARY, STRETCH, STRETCH_SECONDS, RECOVERY_PER_WEEK, MORNING, howtoCount, HOWTO_ANIM } from './exercises.js';
 import {
   allExercises, getProgress, getTests, buildPlan, initialTargets, guessResults,
   applyControlTest, applyResults, completionOf, intensityOf,
@@ -29,10 +29,12 @@ const STEP_NAMES = { 1: ['The pose'], 2: ['Start', 'End'], 3: ['Start', 'Middle'
 const howtoHtml = (ex) => {
   const n = howtoCount(ex?.id);
   if (!n) return '';
-  const names = STEP_NAMES[n];
+  const anim = HOWTO_ANIM.has(ex.id);
+  const names = anim ? ['Motion', ...STEP_NAMES[n]] : STEP_NAMES[n];
+  const src = (i) => (anim ? (i ? `${ex.id}-${i}.png` : `${ex.id}.webp`) : `${ex.id}-${i + 1}.png`);
   return `
-  <figure class="howto glass" data-n="${n}">
-    <div class="ht-stage">${names.map((_, i) => `<img src="assets/howto/${ex.id}-${i + 1}.png" alt="${esc(ex.name)}, ${names[i].toLowerCase()}"
+  <figure class="howto glass" data-n="${names.length}"${anim ? ' data-anim' : ''}>
+    <div class="ht-stage">${names.map((_, i) => `<img src="assets/howto/${src(i)}" alt="${esc(ex.name)}, ${names[i].toLowerCase()}"
       class="${i ? '' : 'on'}" decoding="async" onerror="this.closest('.howto')?.remove()">`).join('')}</div>
     ${n > 1 ? `<figcaption class="ht-steps">${names.map((s, i) =>
       `<button type="button" class="${i ? '' : 'on'}" data-i="${i}">${s}</button>`).join('')}</figcaption>` : ''}
@@ -54,7 +56,8 @@ function bindHowto(root = view) {
     btns.forEach((b, j) => b.classList.toggle('on', j === k));
   };
   btns.forEach((b) => (b.onclick = () => { clearInterval(howtoTimer); show(+b.dataset.i); }));
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // С анимацией кадры не листаем: она движется сама, кнопки показывают отдельные позы
+  if (fig.hasAttribute('data-anim') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   howtoTimer = setInterval(() => {
     if (!fig.isConnected) return clearInterval(howtoTimer);
     show((i + 1) % imgs.length);
