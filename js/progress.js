@@ -345,7 +345,9 @@ async function comparePart(profile, mode = 'slider') {
   const photos = await sortedPhotos();
   if (photos.length < 2) { location.hash = '#progress/photos'; return; }
   let a = photos[0], b = photos.at(-1);
-  const option = (p, sel) => `<option value="${p.id}" ${p.id === sel.id ? 'selected' : ''}>${esc(photoLabel(p, photos))}${p.weight ? ` · ${kg(p.weight)} kg` : ''}</option>`;
+  // «До» всегда раньше «после» (и не та же самая фотка): лишние варианты в списке неактивны
+  const idx = (p) => photos.indexOf(p);
+  const option = (p, sel, off) => `<option value="${p.id}" ${p.id === sel.id ? 'selected' : ''}${off ? ' disabled' : ''}>${esc(photoLabel(p, photos))}${p.weight ? ` · ${kg(p.weight)} kg` : ''}</option>`;
 
   const draw = () => {
     releasePhotos();
@@ -355,8 +357,8 @@ async function comparePart(profile, mode = 'slider') {
       <a class="back" href="#progress/photos">‹ Photos</a>
       <h1>Before / after</h1>
       <div class="row cmp-pick">
-        <label><small>Before</small><select id="pa">${photos.map((p) => option(p, a)).join('')}</select></label>
-        <label><small>After</small><select id="pb">${photos.map((p) => option(p, b)).join('')}</select></label>
+        <label><small>Before</small><select id="pa">${photos.map((p) => option(p, a, idx(p) >= idx(b))).join('')}</select></label>
+        <label><small>After</small><select id="pb">${photos.map((p) => option(p, b, idx(p) <= idx(a))).join('')}</select></label>
       </div>
       <nav class="seg glass" style="--n:2"><i class="seg-blob" style="transform:translateX(${mode === 'side' ? 100 : 0}%)"></i>
         <a href="#progress/compare:slider" class="${mode !== 'side' ? 'on' : ''}">Slider</a>
@@ -365,7 +367,7 @@ async function comparePart(profile, mode = 'slider') {
         ? `<div class="side">
             <figure><img src="${urlOf(a.blob)}" alt="Before"><figcaption>${esc(photoLabel(a, photos))}</figcaption></figure>
             <figure><img src="${urlOf(b.blob)}" alt="After"><figcaption>${esc(photoLabel(b, photos))}</figcaption></figure></div>`
-        : `<div class="slider" id="slider" style="--p:50%; aspect-ratio:${b.w}/${b.h}">
+        : `<div class="slider" id="slider" data-noswipe style="--p:50%; aspect-ratio:${b.w}/${b.h}">
             <img src="${urlOf(a.blob)}" alt="Before" class="s-a">
             <img src="${urlOf(b.blob)}" alt="After" class="s-b">
             <div class="s-line"><span>‹ ›</span></div>
@@ -376,8 +378,9 @@ async function comparePart(profile, mode = 'slider') {
         <div class="stat glass"><b class="num">${dw == null ? '—' : (dw > 0 ? '+' : '') + kg(dw)}</b><span>kg change</span></div>
       </section>`;
     stagger();
-    view.querySelector('#pa').onchange = (e) => { a = photos.find((p) => p.id === Number(e.target.value)); draw(); };
-    view.querySelector('#pb').onchange = (e) => { b = photos.find((p) => p.id === Number(e.target.value)); draw(); };
+    const pick = (v) => photos.find((p) => p.id === Number(v));
+    view.querySelector('#pa').onchange = (e) => { const p = pick(e.target.value); if (idx(p) < idx(b)) a = p; draw(); };
+    view.querySelector('#pb').onchange = (e) => { const p = pick(e.target.value); if (idx(p) > idx(a)) b = p; draw(); };
     const s = view.querySelector('#slider');
     if (s) {
       const move = (x) => {
