@@ -928,3 +928,7 @@ a.plan-row:active, .lib-row:active { background: rgba(255, 255, 255, .06); }
 .w-ic .ic.ex-thumb { width: 60px; height: 60px; }
 .wbody.compact .w-ic .ic.ex-thumb { width: 46px; height: 46px; }
 .plan-ic .ic.ex-thumb { width: 38px; height: 38px; }
+/* Нарисованные иконки упражнений с дракончиком — крупнее обычного значка */
+.w-ic .ic.ex-ic { width: 62px; height: 62px; }
+.wbody.compact .w-ic .ic.ex-ic { width: 48px; height: 48px; }
+.plan-ic .ic.ex-ic { width: 42px; height: 42px; }
